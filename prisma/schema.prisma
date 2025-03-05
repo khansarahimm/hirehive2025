@@ -1,0 +1,368 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model activitylog {
+  log_id      Int       @id @default(autoincrement())
+  user_id     Int?
+  action      String?   @db.VarChar(100)
+  description String?   @db.Text
+  timestamp   DateTime? @default(now()) @db.DateTime(0)
+  ip_address  String?   @db.VarChar(45)
+  users       users?    @relation(fields: [user_id], references: [user_id], onUpdate: NoAction, map: "activitylog_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model adminprofile {
+  profile_id     Int     @id @default(autoincrement())
+  user_id        Int
+  admin_level    String? @db.VarChar(50)
+  contact_number String? @db.VarChar(20)
+  users          users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "adminprofile_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model audittrail {
+  audit_id         Int                    @id @default(autoincrement())
+  table_name       String                 @db.VarChar(100)
+  record_id        Int
+  change_type      audittrail_change_type
+  changed_by       Int?
+  change_timestamp DateTime?              @default(now()) @db.DateTime(0)
+  change_details   String?                @db.Text
+  users            users?                 @relation(fields: [changed_by], references: [user_id], onUpdate: NoAction, map: "audittrail_ibfk_1")
+
+  @@index([changed_by], map: "changed_by")
+}
+
+model chatbotinteractions {
+  interaction_id Int       @id @default(autoincrement())
+  user_id        Int?
+  query          String    @db.Text
+  response       String?   @db.Text
+  timestamp      DateTime? @default(now()) @db.DateTime(0)
+  users          users?    @relation(fields: [user_id], references: [user_id], onUpdate: NoAction, map: "chatbotinteractions_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model datasources {
+  source_id    Int       @id @default(autoincrement())
+  name         String    @db.VarChar(150)
+  url          String?   @db.VarChar(255)
+  last_fetched DateTime? @db.DateTime(0)
+  description  String?   @db.Text
+}
+
+model jobapplications {
+  application_id   Int                     @id @default(autoincrement())
+  job_id           Int
+  job_seeker_id    Int
+  application_date DateTime?               @default(now()) @db.DateTime(0)
+  status           jobapplications_status? @default(pending)
+  jobpostings      jobpostings             @relation(fields: [job_id], references: [job_id], onDelete: Cascade, onUpdate: NoAction, map: "jobapplications_ibfk_1")
+  users            users                   @relation(fields: [job_seeker_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "jobapplications_ibfk_2")
+
+  @@index([status], map: "idx_status")
+  @@index([job_id], map: "job_id")
+  @@index([job_seeker_id], map: "job_seeker_id")
+}
+
+model jobcategories {
+  category_id Int           @id @default(autoincrement())
+  name        String        @db.VarChar(100)
+  description String?       @db.Text
+  jobpostings jobpostings[]
+}
+
+model jobmarketpredictions {
+  prediction_id      Int      @id @default(autoincrement())
+  job_category       String   @db.VarChar(100)
+  predicted_trend    String?  @db.VarChar(100)
+  prediction_date    DateTime @db.Date
+  prediction_details Json?
+
+  @@index([prediction_date], map: "idx_prediction_date")
+}
+
+model jobpostings {
+  job_id             Int                  @id @default(autoincrement())
+  vendor_id          Int
+  category_id        Int?
+  title              String               @db.VarChar(150)
+  description        String               @db.Text
+  required_skills    String?              @db.Text
+  salary_min         Decimal?             @db.Decimal(10, 2)
+  salary_max         Decimal?             @db.Decimal(10, 2)
+  location           String?              @db.VarChar(150)
+  posted_date        DateTime?            @default(now()) @db.DateTime(0)
+  expiry_date        DateTime?            @db.DateTime(0)
+  status             jobpostings_status?  @default(active)
+  jobapplications    jobapplications[]
+  users              users                @relation(fields: [vendor_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "jobpostings_ibfk_1")
+  jobcategories      jobcategories?       @relation(fields: [category_id], references: [category_id], onUpdate: NoAction, map: "jobpostings_ibfk_2")
+  jobrecommendations jobrecommendations[]
+  jobskills          jobskills[]
+  savedjobs          savedjobs[]
+
+  @@index([category_id], map: "category_id")
+  @@index([posted_date], map: "idx_posted_date")
+  @@index([status], map: "idx_status")
+  @@index([vendor_id], map: "vendor_id")
+}
+
+model jobrecommendations {
+  recommendation_id Int         @id @default(autoincrement())
+  job_seeker_id     Int
+  job_id            Int
+  recommended_date  DateTime?   @default(now()) @db.DateTime(0)
+  relevance_score   Decimal?    @db.Decimal(5, 2)
+  users             users       @relation(fields: [job_seeker_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "jobrecommendations_ibfk_1")
+  jobpostings       jobpostings @relation(fields: [job_id], references: [job_id], onDelete: Cascade, onUpdate: NoAction, map: "jobrecommendations_ibfk_2")
+
+  @@index([job_id], map: "job_id")
+  @@index([job_seeker_id], map: "job_seeker_id")
+}
+
+model jobseekerprofile {
+  profile_id Int     @id @default(autoincrement())
+  user_id    Int
+  resume     String? @db.VarChar(255)
+  education  String? @db.Text
+  experience String? @db.Text
+  users      users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "jobseekerprofile_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model jobskills {
+  job_skill_id Int         @id @default(autoincrement())
+  job_id       Int
+  skill_id     Int
+  jobpostings  jobpostings @relation(fields: [job_id], references: [job_id], onDelete: Cascade, onUpdate: NoAction, map: "jobskills_ibfk_1")
+  skills       skills      @relation(fields: [skill_id], references: [skill_id], onDelete: Cascade, onUpdate: NoAction, map: "jobskills_ibfk_2")
+
+  @@unique([job_id, skill_id], map: "uniq_job_skill")
+  @@index([skill_id], map: "skill_id")
+}
+
+model notifications {
+  notification_id Int                        @id @default(autoincrement())
+  user_id         Int
+  content         String                     @db.Text
+  type            String?                    @db.VarChar(50)
+  read_status     notifications_read_status? @default(unread)
+  created_at      DateTime?                  @default(now()) @db.DateTime(0)
+  users           users                      @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model permissions {
+  permission_id   Int               @id @default(autoincrement())
+  permission_name String            @unique(map: "permission_name") @db.VarChar(100)
+  description     String?           @db.Text
+  rolepermissions rolepermissions[]
+}
+
+model rolepermissions {
+  role_permission_id Int         @id @default(autoincrement())
+  role_id            Int
+  permission_id      Int
+  roles              roles       @relation(fields: [role_id], references: [role_id], onDelete: Cascade, onUpdate: NoAction, map: "rolepermissions_ibfk_1")
+  permissions        permissions @relation(fields: [permission_id], references: [permission_id], onDelete: Cascade, onUpdate: NoAction, map: "rolepermissions_ibfk_2")
+
+  @@unique([role_id, permission_id], map: "uniq_role_permission")
+  @@index([permission_id], map: "permission_id")
+}
+
+model roles {
+  role_id         Int               @id @default(autoincrement())
+  role_name       String            @unique(map: "role_name") @db.VarChar(50)
+  description     String?           @db.Text
+  rolepermissions rolepermissions[]
+  userroles       userroles[]
+}
+
+model savedjobs {
+  saved_job_id Int         @id @default(autoincrement())
+  user_id      Int
+  job_id       Int
+  saved_date   DateTime?   @default(now()) @db.DateTime(0)
+  users        users       @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "savedjobs_ibfk_1")
+  jobpostings  jobpostings @relation(fields: [job_id], references: [job_id], onDelete: Cascade, onUpdate: NoAction, map: "savedjobs_ibfk_2")
+
+  @@unique([user_id, job_id], map: "uniq_saved")
+  @@index([job_id], map: "job_id")
+}
+
+model skills {
+  skill_id   Int          @id @default(autoincrement())
+  skill_name String       @unique(map: "skill_name") @db.VarChar(100)
+  jobskills  jobskills[]
+  userskills userskills[]
+}
+
+model subscriptionplan {
+  plan_id             Int                   @id @default(autoincrement())
+  name                String                @db.VarChar(100)
+  features            String?               @db.Text
+  price               Decimal?              @db.Decimal(10, 2)
+  duration            Int?
+  vendorsubscriptions vendorsubscriptions[]
+}
+
+model systemsettings {
+  setting_id    Int     @id @default(autoincrement())
+  setting_name  String  @unique(map: "setting_name") @db.VarChar(100)
+  setting_value String? @db.VarChar(255)
+  description   String? @db.Text
+}
+
+model userpreferences {
+  preference_id        Int       @id @default(autoincrement())
+  user_id              Int
+  preferred_industries String?   @db.VarChar(255)
+  preferred_locations  String?   @db.VarChar(255)
+  job_types            String?   @db.VarChar(255)
+  updated_at           DateTime? @default(now()) @db.DateTime(0)
+  users                users     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "userpreferences_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model userroles {
+  user_role_id Int   @id @default(autoincrement())
+  user_id      Int
+  role_id      Int
+  users        users @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "userroles_ibfk_1")
+  roles        roles @relation(fields: [role_id], references: [role_id], onDelete: Cascade, onUpdate: NoAction, map: "userroles_ibfk_2")
+
+  @@unique([user_id, role_id], map: "uniq_user_role")
+  @@index([role_id], map: "role_id")
+}
+
+model users {
+  user_id             Int                   @id @default(autoincrement())
+  name                String                @db.VarChar(100)
+  email               String                @unique(map: "email") @db.VarChar(150)
+  password_hash       String                @db.VarChar(255)
+  role                users_role
+  created_at          DateTime?             @default(now()) @db.DateTime(0)
+  updated_at          DateTime?             @default(now()) @db.DateTime(0)
+  activitylog         activitylog[]
+  adminprofile        adminprofile[]
+  audittrail          audittrail[]
+  chatbotinteractions chatbotinteractions[]
+  jobapplications     jobapplications[]
+  jobpostings         jobpostings[]
+  jobrecommendations  jobrecommendations[]
+  jobseekerprofile    jobseekerprofile[]
+  notifications       notifications[]
+  savedjobs           savedjobs[]
+  userpreferences     userpreferences[]
+  userroles           userroles[]
+  usersessions        usersessions[]
+  userskills          userskills[]
+  vendorprofile       vendorprofile[]
+  vendorsubscriptions vendorsubscriptions[]
+
+  @@index([role], map: "idx_role")
+}
+
+model usersessions {
+  session_id    Int       @id @default(autoincrement())
+  user_id       Int
+  session_token String    @unique(map: "session_token") @db.VarChar(255)
+  ip_address    String?   @db.VarChar(45)
+  user_agent    String?   @db.VarChar(255)
+  created_at    DateTime? @default(now()) @db.DateTime(0)
+  expires_at    DateTime? @db.DateTime(0)
+  users         users     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "usersessions_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model userskills {
+  user_skill_id     Int                           @id @default(autoincrement())
+  user_id           Int
+  skill_id          Int
+  proficiency_level userskills_proficiency_level?
+  users             users                         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "userskills_ibfk_1")
+  skills            skills                        @relation(fields: [skill_id], references: [skill_id], onDelete: Cascade, onUpdate: NoAction, map: "userskills_ibfk_2")
+
+  @@unique([user_id, skill_id], map: "uniq_user_skill")
+  @@index([skill_id], map: "skill_id")
+}
+
+model vendorprofile {
+  profile_id   Int     @id @default(autoincrement())
+  user_id      Int
+  company_name String  @db.VarChar(150)
+  website      String? @db.VarChar(255)
+  description  String? @db.Text
+  users        users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorprofile_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model vendorsubscriptions {
+  subscription_id  Int                         @id @default(autoincrement())
+  vendor_id        Int
+  plan_id          Int
+  start_date       DateTime?                   @db.Date
+  end_date         DateTime?                   @db.Date
+  status           vendorsubscriptions_status? @default(active)
+  users            users                       @relation(fields: [vendor_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorsubscriptions_ibfk_1")
+  subscriptionplan subscriptionplan            @relation(fields: [plan_id], references: [plan_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorsubscriptions_ibfk_2")
+
+  @@index([plan_id], map: "plan_id")
+  @@index([vendor_id], map: "vendor_id")
+}
+
+enum audittrail_change_type {
+  insert
+  update
+  delete
+}
+
+enum userskills_proficiency_level {
+  Beginner
+  Intermediate
+  Advanced
+}
+
+enum jobapplications_status {
+  pending
+  accepted
+  rejected
+}
+
+enum notifications_read_status {
+  read
+  unread
+}
+
+enum users_role {
+  admin
+  job_seeker
+  vendor
+}
+
+enum vendorsubscriptions_status {
+  active
+  inactive
+}
+
+enum jobpostings_status {
+  active
+  expired
+  closed
+}
