@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthService } from "@/lib/services/auth.service";
 import { signUpSchema } from "@/lib/validations/auth";
+import { type users } from "@prisma/client";
 
 export async function POST(request: Request) {
   try {
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = await AuthService.createUser(validatedData);
+    const user = (await AuthService.createUser(validatedData)) as users;
 
     return NextResponse.json(
       {
