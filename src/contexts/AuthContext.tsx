@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import type { User } from "@/types/auth";
 
 interface AuthContextType {
@@ -15,24 +16,33 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
-    try {
-      const response = await fetch("/api/auth/session");
-      const data = await response.json();
-      if (data.user) {
-        setUser(data.user);
+    // Check session when component mounts
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/auth/check-session");
+        if (response.ok) {
+          const data = await response.json();
+          if (data.user) {
+            setUser(data.user);
+          } else {
+            router.push("/login");
+          }
+        } else {
+          router.push("/login");
+        }
+      } catch (error) {
+        console.error("Session check failed:", error);
+        router.push("/login");
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error("Auth check failed:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    };
+
+    checkSession();
+  }, [router]);
 
   const logout = async () => {
     try {
