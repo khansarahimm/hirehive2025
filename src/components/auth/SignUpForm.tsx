@@ -38,7 +38,7 @@ export function SignUpForm() {
       }
 
       // Successful signup
-      router.push('/auth/login');
+      router.push('/login');
       router.refresh(); // Refresh the current route
       
     } catch (err) {

@@ -303,12 +303,25 @@ model userskills {
 }
 
 model vendorprofile {
-  profile_id   Int     @id @default(autoincrement())
-  user_id      Int
-  company_name String  @db.VarChar(150)
-  website      String? @db.VarChar(255)
-  description  String? @db.Text
-  users        users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorprofile_ibfk_1")
+  profile_id       Int     @id @default(autoincrement())
+  user_id          Int
+  company_name     String  @db.VarChar(150)
+  website          String? @db.VarChar(255)
+  description      String? @db.Text
+  logo             String? @db.VarChar(255)
+  industry         String? @db.VarChar(100)
+  company_size     String? @db.VarChar(50)
+  founded_year     Int?
+  headquarters     String? @db.VarChar(150)
+  why_join_us      String? @db.Text
+  benefits         String? @db.Text
+  social_linkedin  String? @db.VarChar(255)
+  social_twitter   String? @db.VarChar(255)
+  social_facebook  String? @db.VarChar(255)
+  contact_email    String? @db.VarChar(150)
+  contact_phone    String? @db.VarChar(20)
+  profile_complete Int?    @default(0)
+  users            users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorprofile_ibfk_1")
 
   @@index([user_id], map: "user_id")
 }
