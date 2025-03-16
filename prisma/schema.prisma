@@ -102,6 +102,11 @@ model jobpostings {
   salary_min         Decimal?             @db.Decimal(10, 2)
   salary_max         Decimal?             @db.Decimal(10, 2)
   location           String?              @db.VarChar(150)
+  job_type           job_type?            @default(onsite)
+  experience_min     Int?
+  experience_max     Int?
+  requirements       String?              @db.Text
+  who_should_apply   String?              @db.Text
   posted_date        DateTime?            @default(now()) @db.DateTime(0)
   expiry_date        DateTime?            @db.DateTime(0)
   status             jobpostings_status?  @default(active)
@@ -378,4 +383,10 @@ enum jobpostings_status {
   active
   expired
   closed
+}
+
+enum job_type {
+  remote
+  onsite
+  hybrid
 }

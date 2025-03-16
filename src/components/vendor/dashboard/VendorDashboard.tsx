@@ -6,6 +6,8 @@ import { RecentApplications } from "./RecentApplications";
 import { ProfileProgress } from "../profile/ProfileProgress";
 import { CompanyOverview } from "./CompanyOverview";
 import { useAuth } from "@/contexts/AuthContext";
+import { FiBriefcase } from "react-icons/fi";
+import Link from "next/link";
 
 export function VendorDashboard() {
   const [profileData, setProfileData] = useState(null);
@@ -55,6 +57,14 @@ export function VendorDashboard() {
       )}
 
       <RecentApplications />
+
+      <Link
+        href="/vendor/jobs"
+        className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md"
+      >
+        <FiBriefcase className="mr-2" />
+        <span>Manage Jobs</span>
+      </Link>
     </div>
   );
 }
