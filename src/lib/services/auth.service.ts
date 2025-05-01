@@ -1,8 +1,13 @@
 import { prisma } from "../prisma";
 import { SignUpData, LoginData } from "@/types/auth";
 import { hash, compare } from "bcryptjs";
-import { sign } from "jsonwebtoken";
+import { sign, verify, JwtPayload } from "jsonwebtoken";
 import { type users, PrismaClient } from "@prisma/client";
+
+// Define the token payload interface
+interface TokenPayload extends JwtPayload {
+  userId: number;
+}
 
 export class AuthService {
   static async createUser(data: SignUpData): Promise<users> {
@@ -79,5 +84,18 @@ export class AuthService {
     });
 
     return { user, token };
+  }
+
+  static async verifyToken(token: string): Promise<TokenPayload | null> {
+    try {
+      const decoded = verify(
+        token,
+        process.env.JWT_SECRET || "your-secret-key"
+      ) as TokenPayload;
+      return decoded;
+    } catch (error) {
+      console.error("Token verification failed:", error);
+      return null;
+    }
   }
 }

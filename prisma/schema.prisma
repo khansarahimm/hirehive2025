@@ -102,6 +102,11 @@ model jobpostings {
   salary_min         Decimal?             @db.Decimal(10, 2)
   salary_max         Decimal?             @db.Decimal(10, 2)
   location           String?              @db.VarChar(150)
+  job_type           job_type?            @default(onsite)
+  experience_min     Int?
+  experience_max     Int?
+  requirements       String?              @db.Text
+  who_should_apply   String?              @db.Text
   posted_date        DateTime?            @default(now()) @db.DateTime(0)
   expiry_date        DateTime?            @db.DateTime(0)
   status             jobpostings_status?  @default(active)
@@ -303,12 +308,25 @@ model userskills {
 }
 
 model vendorprofile {
-  profile_id   Int     @id @default(autoincrement())
-  user_id      Int
-  company_name String  @db.VarChar(150)
-  website      String? @db.VarChar(255)
-  description  String? @db.Text
-  users        users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorprofile_ibfk_1")
+  profile_id       Int     @id @default(autoincrement())
+  user_id          Int
+  company_name     String  @db.VarChar(150)
+  website          String? @db.VarChar(255)
+  description      String? @db.Text
+  logo             String? @db.VarChar(255)
+  industry         String? @db.VarChar(100)
+  company_size     String? @db.VarChar(50)
+  founded_year     Int?
+  headquarters     String? @db.VarChar(150)
+  why_join_us      String? @db.Text
+  benefits         String? @db.Text
+  social_linkedin  String? @db.VarChar(255)
+  social_twitter   String? @db.VarChar(255)
+  social_facebook  String? @db.VarChar(255)
+  contact_email    String? @db.VarChar(150)
+  contact_phone    String? @db.VarChar(20)
+  profile_complete Int?    @default(0)
+  users            users   @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorprofile_ibfk_1")
 
   @@index([user_id], map: "user_id")
 }
@@ -365,4 +383,10 @@ enum jobpostings_status {
   active
   expired
   closed
+}
+
+enum job_type {
+  remote
+  onsite
+  hybrid
 }
