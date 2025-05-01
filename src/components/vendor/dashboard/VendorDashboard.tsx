@@ -3,7 +3,6 @@ import { ActiveJobsCard } from "./ActiveJobsCard";
 import { ApplicationsCard } from "./ApplicationsCard";
 import { ProfileViewsCard } from "./ProfileViewsCard";
 import { RecentApplications } from "./RecentApplications";
-import { ProfileProgress } from "../profile/ProfileProgress";
 import { CompanyOverview } from "./CompanyOverview";
 import { useAuth } from "../../../contexts/AuthContext";
 import { FiBriefcase } from "react-icons/fi";
@@ -43,8 +42,6 @@ export function VendorDashboard() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Dashboard</h1>
-
-      {!isLoading && <ProfileProgress profileData={profileData} />}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ActiveJobsCard />
