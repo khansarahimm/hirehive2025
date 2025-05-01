@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthService } from "@/lib/services/auth.service";
 import { loginSchema } from "@/lib/validations/auth";
-import { cookies } from "next/headers";
+
 
 export async function POST(request: Request) {
   try {

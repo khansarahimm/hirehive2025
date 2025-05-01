@@ -2,7 +2,7 @@ import { prisma } from "../prisma";
 import { SignUpData, LoginData } from "@/types/auth";
 import { hash, compare } from "bcryptjs";
 import { sign, verify, JwtPayload } from "jsonwebtoken";
-import { type users, PrismaClient } from "@prisma/client";
+import { type users} from "@prisma/client";
 
 // Define the token payload interface
 interface TokenPayload extends JwtPayload {

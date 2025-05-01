@@ -37,7 +37,7 @@ export default function DeleteJobModal({
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
           </Transition.Child>
 
           {/* This element is to trick the browser into centering the modal contents. */}
@@ -74,7 +74,7 @@ export default function DeleteJobModal({
                     </Dialog.Title>
                     <div className="mt-2">
                       <p className="text-sm text-gray-500">
-                        Are you sure you want to delete the job "{jobTitle}"?
+                        Are you sure you want to delete the job {jobTitle}?
                         This action cannot be undone.
                       </p>
                     </div>

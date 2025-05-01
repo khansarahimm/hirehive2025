@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import { cookies } from "next/headers";
+
 import { AuthService } from "@/lib/services/auth.service";
 
 const prisma = new PrismaClient();
