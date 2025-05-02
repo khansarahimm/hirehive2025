@@ -110,6 +110,11 @@ export async function POST(request: Request) {
     // Extract skills from the job data
     const { skills, ...jobDetails } = jobData;
 
+    // Convert expiry_date to ISO format if it exists
+    if (jobDetails.expiry_date) {
+      jobDetails.expiry_date = new Date(jobDetails.expiry_date).toISOString();
+    }
+
     // Create the job
     const newJob = await prisma.jobpostings.create({
       data: {
