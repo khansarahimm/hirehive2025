@@ -4,6 +4,8 @@ import { AuthService } from "@/lib/services/auth.service";
 
 const prisma = new PrismaClient();
 
+// posted jobs ka alag route bnana hai
+
 // GET all jobs for the vendor
 export async function GET(request: Request) {
   try {
