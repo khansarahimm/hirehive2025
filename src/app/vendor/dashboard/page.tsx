@@ -1,24 +1,12 @@
- "use client";
+// src/app/vendor/dashboard/page.tsx
+"use client";
+import { VendorDashboard } from "@/components/vendor/dashboard/VendorDashboard";
+import { DashboardLayout } from "@/components/common/DashboardLayout/DashboardLayout";
+export default function VendorDashboardPage() {
 
- import { useAuth } from "@/contexts/AuthContext";
- import { DashboardLayout } from "@/components/common/DashboardLayout/DashboardLayout";
- import { JobSeekerDashboard } from "@/components/job-seeker/dashboard/JobSeekerDashboard";
- import { VendorDashboard } from "@/components/vendor/dashboard/VendorDashboard";
-
- export default function DashboardPage() {
-   const { user } = useAuth();
-
-   console.log("Current user role:", user?.role);
-
-   return (
-     <DashboardLayout>
-       {user?.role === "job_seeker" ? (
-         <JobSeekerDashboard />
-       ) : user?.role === "vendor" ? (
-         <VendorDashboard />
-       ) : (
-         <div>Loading...</div>
-       )}
-     </DashboardLayout>
-   );
- }
+  return (
+    <DashboardLayout>
+      <VendorDashboard />
+    </DashboardLayout>
+  );
+}

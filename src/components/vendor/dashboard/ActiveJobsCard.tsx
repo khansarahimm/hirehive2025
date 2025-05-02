@@ -1,11 +1,11 @@
 import { StatCard } from '@/components/common/DashboardLayout/StatCard';
 
-export function ActiveJobsCard() {
+export function ActiveJobsCard({ count }: { count: number }) {
   return (
     <StatCard
       title="Active Jobs"
-      value={8}
+      value={count}
       description="Currently posted"
     />
   );
-} 
+}

@@ -3,22 +3,26 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/common/DashboardLayout/DashboardLayout";
 import { JobSeekerDashboard } from "@/components/job-seeker/dashboard/JobSeekerDashboard";
-import { VendorDashboard } from "@/components/vendor/dashboard/VendorDashboard";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
 
-  console.log("Current user role:", user?.role);
+  useEffect(() => {
+    if (user?.role === "vendor") {
+      router.push("/vendor/dashboard");
+    }
+  }, [user, router]);
+
+  if (isLoading) return <div>Loading...</div>;
+  if (!user) return <div>Please log in to view your dashboard.</div>;
+  if (user.role === "vendor") return null; // or a loading spinner
 
   return (
     <DashboardLayout>
-      {user?.role === "job_seeker" ? (
-        <JobSeekerDashboard />
-      ) : user?.role === "vendor" ? (
-        <VendorDashboard />
-      ) : (
-        <div>Loading...</div>
-      )}
+      <JobSeekerDashboard />
     </DashboardLayout>
   );
 }

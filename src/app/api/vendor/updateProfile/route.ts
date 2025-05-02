@@ -59,54 +59,21 @@ export async function POST(request: Request) {
     let result;
 
     if (existingProfile) {
-      // Update existing profile with type assertion
+      // Update existing profile
       result = await prisma.vendorprofile.update({
         where: { profile_id: existingProfile.profile_id },
         data: {
-          company_name: profileData.company_name,
-          website: profileData.website,
-          description: profileData.description,
-          industry: profileData.industry,
-          company_size: profileData.company_size,
-          founded_year: profileData.founded_year
-            ? parseInt(profileData.founded_year)
-            : null,
-          headquarters: profileData.headquarters,
-          why_join_us: profileData.why_join_us,
-          benefits: profileData.benefits,
-          social_linkedin: profileData.social_linkedin,
-          social_twitter: profileData.social_twitter,
-          social_facebook: profileData.social_facebook,
-          contact_email: profileData.contact_email,
-          contact_phone: profileData.contact_phone,
-          profile_complete: profileData.profile_complete,
-          logo: profileData.logo,
-        } as any,
+          ...profileData,
+          user_id: userId, // Ensure user_id remains unchanged
+        },
       });
     } else {
-      // Create new profile with type assertion
+      // Create new profile
       result = await prisma.vendorprofile.create({
         data: {
+          ...profileData,
           user_id: userId,
-          company_name: profileData.company_name,
-          website: profileData.website,
-          description: profileData.description,
-          industry: profileData.industry,
-          company_size: profileData.company_size,
-          founded_year: profileData.founded_year
-            ? parseInt(profileData.founded_year)
-            : null,
-          headquarters: profileData.headquarters,
-          why_join_us: profileData.why_join_us,
-          benefits: profileData.benefits,
-          social_linkedin: profileData.social_linkedin,
-          social_twitter: profileData.social_twitter,
-          social_facebook: profileData.social_facebook,
-          contact_email: profileData.contact_email,
-          contact_phone: profileData.contact_phone,
-          profile_complete: profileData.profile_complete,
-          logo: profileData.logo,
-        } as any,
+        },
       });
     }
 
