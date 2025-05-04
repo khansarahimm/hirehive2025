@@ -1,4 +1,5 @@
-import { formatDistanceToNow } from '@/utils/dateUtils';
+import { formatDistanceToNow, formatDate } from '@/utils/dateUtils';
+import { isJobClosed } from '../../utils/jobUtils';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -11,6 +12,7 @@ interface Job {
   salary_max: number;
   expiry_date: Date;
   posted_date: Date;
+  status: string;
   jobcategories: {
     name: string;
   } | null;
@@ -80,7 +82,12 @@ export function JobCard({ job }: JobCardProps) {
 
         <div className="text-right text-sm text-[#6e7681]">
           <p>Posted {formatDistanceToNow(new Date(job.posted_date))}</p>
-          <p>Expires {formatDistanceToNow(new Date(job.expiry_date))}</p>
+          <p>Expires {formatDate(job.expiry_date)}</p>
+          {isJobClosed(job) && (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mt-2">
+              Job Closed
+            </span>
+          )}
         </div>
       </div>
     </div>

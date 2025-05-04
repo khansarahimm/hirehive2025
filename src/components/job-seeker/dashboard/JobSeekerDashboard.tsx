@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { ApplicationsCard } from './ApplicationsCard';
-import { SavedJobsCard } from './SavedJobsCard';
 import { ProfileViewsCard } from './ProfileViewsCard';
 import { RecentApplications } from './RecentApplications';
 import { JobList } from "../JobList";
@@ -51,7 +50,7 @@ export function JobSeekerDashboard() {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header Section */}
         <div className="mb-8 border-b border-[#d0d7de] pb-6">
           <h1 className="text-2xl font-semibold text-[#0d1117]">Dashboard</h1>
@@ -59,12 +58,9 @@ export function JobSeekerDashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <div className="bg-white border border-[#d0d7de] rounded-lg p-6 hover:shadow-md transition-all duration-200">
             <ApplicationsCard />
-          </div>
-          <div className="bg-white border border-[#d0d7de] rounded-lg p-6 hover:shadow-md transition-all duration-200">
-            <SavedJobsCard />
           </div>
           <div className="bg-white border border-[#d0d7de] rounded-lg p-6 hover:shadow-md transition-all duration-200">
             <ProfileViewsCard />
