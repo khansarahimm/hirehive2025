@@ -216,12 +216,12 @@ model skills {
 }
 
 model subscriptionplan {
-  plan_id             Int                   @id @default(autoincrement())
-  name                String                @db.VarChar(100)
-  features            String?               @db.Text
-  price               Decimal?              @db.Decimal(10, 2)
-  duration            Int?
-  vendorsubscriptions vendorsubscriptions[]
+  plan_id          Int                @id @default(autoincrement())
+  name             String             @db.VarChar(100)
+  features         String?            @db.Text
+  price            Decimal?           @db.Decimal(10, 2)
+  duration         Int?
+  jobseekersubscriptions jobseekersubscriptions[] // Changed from vendorsubscriptions
 }
 
 model systemsettings {
@@ -277,7 +277,7 @@ model users {
   usersessions        usersessions[]
   userskills          userskills[]
   vendorprofile       vendorprofile[]
-  vendorsubscriptions vendorsubscriptions[]
+  jobseekersubscriptions jobseekersubscriptions[]
 
   @@index([role], map: "idx_role")
 }
@@ -331,18 +331,18 @@ model vendorprofile {
   @@index([user_id], map: "user_id")
 }
 
-model vendorsubscriptions {
-  subscription_id  Int                         @id @default(autoincrement())
-  vendor_id        Int
-  plan_id          Int
-  start_date       DateTime?                   @db.Date
-  end_date         DateTime?                   @db.Date
-  status           vendorsubscriptions_status? @default(active)
-  users            users                       @relation(fields: [vendor_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorsubscriptions_ibfk_1")
-  subscriptionplan subscriptionplan            @relation(fields: [plan_id], references: [plan_id], onDelete: Cascade, onUpdate: NoAction, map: "vendorsubscriptions_ibfk_2")
+model jobseekersubscriptions {
+  subscription_id  Int                            @id @default(autoincrement())
+  jobseeker_id    Int                            // Changed from vendor_id
+  plan_id         Int
+  start_date      DateTime?                      @db.Date
+  end_date        DateTime?                      @db.Date
+  status          jobseekersubscriptions_status? @default(active)
+  users           users                          @relation(fields: [jobseeker_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  subscriptionplan subscriptionplan              @relation(fields: [plan_id], references: [plan_id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@index([plan_id], map: "plan_id")
-  @@index([vendor_id], map: "vendor_id")
+  @@index([plan_id])
+  @@index([jobseeker_id])
 }
 
 enum audittrail_change_type {
@@ -374,10 +374,12 @@ enum users_role {
   vendor
 }
 
-enum vendorsubscriptions_status {
+// New enum for jobseeker subscriptions status
+enum jobseekersubscriptions_status {
   active
   inactive
 }
+
 
 enum jobpostings_status {
   active
