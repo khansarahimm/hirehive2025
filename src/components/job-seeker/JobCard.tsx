@@ -2,6 +2,8 @@ import { formatDistanceToNow, formatDate } from '@/utils/dateUtils';
 import { isJobClosed } from '../../utils/jobUtils';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
+import { FiBookmark } from 'react-icons/fi';
 
 interface Job {
   job_id: number;
@@ -29,6 +31,37 @@ interface JobCardProps {
 }
 
 export function JobCard({ job }: JobCardProps) {
+  const [isSaved, setIsSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [hasApplied, setHasApplied] = useState(false);
+
+  useEffect(() => {
+    // Fetch saved status and application status for this job
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch(`/api/job-seeker/jobs/${job.job_id}/status`, { credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          setIsSaved(data.isSaved);
+          setHasApplied(data.hasApplied);
+        }
+      } catch {}
+    };
+    fetchStatus();
+  }, [job.job_id]);
+
+  const handleSave = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/job-seeker/jobs/${job.job_id}/save`, {
+        method: isSaved ? 'DELETE' : 'POST',
+        credentials: 'include',
+      });
+      if (res.ok) setIsSaved(!isSaved);
+    } catch {}
+    setLoading(false);
+  };
+
   return (
     <div className="bg-white border border-[#d0d7de] rounded-lg p-6 hover:shadow-md transition-all duration-200">
       <div className="flex items-start justify-between">
@@ -80,7 +113,35 @@ export function JobCard({ job }: JobCardProps) {
           </div>
         </div>
 
-        <div className="text-right text-sm text-[#6e7681]">
+        <div className="flex flex-col items-end text-right text-sm text-[#6e7681] gap-2">
+          <div className="flex items-center gap-2 mb-2">
+            <button
+              onClick={handleSave}
+              aria-label={isSaved ? 'Unsave job' : 'Save job for later'}
+              className={`p-2 rounded-full border border-gray-200 bg-white hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0969da] ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              disabled={loading}
+            >
+              <FiBookmark
+                className={`w-6 h-6 ${isSaved ? 'fill-[#0969da] text-[#0969da]' : 'text-[#0d1117]'} transition-colors`}
+                fill={isSaved ? '#0969da' : 'none'}
+              />
+            </button>
+            {hasApplied ? (
+              <button
+                disabled
+                className="px-4 py-2 rounded-md text-sm font-medium bg-[#238636] text-white cursor-not-allowed"
+              >
+                Applied ✓
+              </button>
+            ) : (
+              <Link
+                href={`/jobs/${job.job_id}/apply`}
+                className="px-4 py-2 rounded-md text-sm font-medium bg-black text-white hover:bg-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black"
+              >
+                Apply Now
+              </Link>
+            )}
+          </div>
           <p>Posted {formatDistanceToNow(new Date(job.posted_date))}</p>
           <p>Expires {formatDate(job.expiry_date)}</p>
           {isJobClosed(job) && (

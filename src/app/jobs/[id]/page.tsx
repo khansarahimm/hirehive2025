@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow, formatDate } from '@/utils/dateUtils';
-import { FiMapPin, FiDollarSign, FiCalendar, FiClock, FiBriefcase } from 'react-icons/fi';
+import { FiMapPin, FiDollarSign, FiCalendar, FiClock, FiBriefcase, FiBookmark } from 'react-icons/fi';
 import { ApplyJobModal } from '@/components/job-seeker/ApplyJobModal';
 import { toast } from 'react-hot-toast';
 import { isJobClosed } from '@/utils/jobUtils';
@@ -156,13 +156,10 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
             <div className="flex space-x-4">
               <button
                 onClick={handleSave}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                  status.isSaved
-                    ? 'bg-[#ddf4ff] text-[#0969da] hover:bg-[#b6e3ff]'
-                    : 'bg-white border border-[#d0d7de] text-[#0d1117] hover:bg-[#f6f8fa]'
-                }`}
+                aria-label="Save job for later"
+                className="px-4 py-2 rounded-md text-sm font-medium flex items-center justify-center border border-gray-300 bg-white"
               >
-                {status.isSaved ? 'Saved' : 'Save for Later'}
+                <FiBookmark className="w-8 h-8 text-red-600" />
               </button>
               <button
                 onClick={() => setIsApplyModalOpen(true)}
