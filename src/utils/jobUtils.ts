@@ -61,3 +61,16 @@ export const isJobExpired = (expiryDate?: Date | string): boolean => {
 
   return expiry < today;
 };
+
+export const isJobClosed = (job: {
+  status: string;
+  expiry_date?: Date | string | null;
+}): boolean => {
+  if (job.status === "closed") return true;
+  if (job.expiry_date) {
+    const expiry = new Date(job.expiry_date);
+    const today = new Date();
+    return expiry < today;
+  }
+  return false;
+};
