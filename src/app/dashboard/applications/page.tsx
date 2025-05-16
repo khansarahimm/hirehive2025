@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { formatDistanceToNow } from '@/utils/dateUtils';
 import { FiMapPin, FiDollarSign, FiBriefcase, FiEye } from 'react-icons/fi';
 import Link from 'next/link';
-import { ApplicationDetailsModal } from '@/components/job-seeker/ApplicationDetailsModal';
 
 type Application = {
   application_id: number;
@@ -34,7 +33,6 @@ type Application = {
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
 
   useEffect(() => {
     const fetchApplications = async () => {
@@ -57,10 +55,10 @@ export default function ApplicationsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">My Applications</h1>
+          <h1 className="text-2xl font-bold text-gray-900">My Applications</h1>
           <p className="mt-2 text-sm text-gray-600">
             Track the status of all your job applications
           </p>
@@ -70,16 +68,16 @@ export default function ApplicationsPage() {
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="h-32 bg-gray-200 rounded-lg"></div>
+                <div className="h-32 bg-gray-100 rounded-2xl border border-gray-100" />
               </div>
             ))}
           </div>
         ) : applications.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-500">No applications found.</p>
+            <p className="text-gray-400">No applications found.</p>
             <Link 
               href="/jobs" 
-              className="mt-4 inline-block text-blue-600 hover:text-blue-800"
+              className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200"
             >
               Browse available jobs →
             </Link>
@@ -89,12 +87,12 @@ export default function ApplicationsPage() {
             {applications.map((app) => (
               <div 
                 key={app.application_id} 
-                className="bg-white border rounded-lg shadow-sm hover:shadow-md transition-shadow"
+                className="bg-white border border-gray-100 rounded-2xl shadow hover:shadow-lg transition-all duration-200"
               >
                 <div className="p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-bold text-gray-900">
                         {app.jobpostings.title}
                       </h3>
                       <p className="text-sm text-gray-600">
@@ -102,37 +100,37 @@ export default function ApplicationsPage() {
                       </p>
                     </div>
                     <div className="flex items-center space-x-4">
-                      <span className={`px-3 py-1 text-sm rounded-full ${
-                        app.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                        app.status === 'accepted' ? 'bg-green-100 text-green-800' :
-                        app.status === 'rejected' ? 'bg-red-100 text-red-800' :
-                        'bg-gray-100 text-gray-800'
-                      }`}>
+                      <span className={`px-4 py-1 text-xs rounded-full font-semibold ml-2
+                        ${app.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                          app.status === 'accepted' ? 'bg-green-100 text-green-700' :
+                          app.status === 'rejected' ? 'bg-red-100 text-red-700' :
+                          'bg-gray-100 text-gray-700'}`}
+                      >
                         {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
                       </span>
-                      <button
-                        onClick={() => setSelectedApplication(app)}
-                        className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                      <Link
+                        href={`/dashboard/applications/${app.application_id}`}
+                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200"
                       >
                         <FiEye className="w-4 h-4 mr-2" />
                         View Details
-                      </button>
+                      </Link>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-6 text-sm text-gray-500">
+                  <div className="mt-4 flex flex-wrap gap-6 text-sm text-gray-600">
                     <div className="flex items-center">
-                      <FiMapPin className="w-4 h-4 mr-1.5" />
+                      <FiMapPin className="w-4 h-4 mr-1.5 text-blue-600" />
                       <span>{app.jobpostings.location}</span>
                     </div>
                     <div className="flex items-center">
-                      <FiDollarSign className="w-4 h-4 mr-1.5" />
+                      <FiDollarSign className="w-4 h-4 mr-1.5 text-blue-500" />
                       <span>
                         ${app.jobpostings.salary_min.toLocaleString()} - ${app.jobpostings.salary_max.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex items-center">
-                      <FiBriefcase className="w-4 h-4 mr-1.5" />
+                      <FiBriefcase className="w-4 h-4 mr-1.5 text-blue-600" />
                       <span>{app.jobpostings.job_type}</span>
                     </div>
                   </div>
@@ -146,12 +144,6 @@ export default function ApplicationsPage() {
           </div>
         )}
       </div>
-
-      <ApplicationDetailsModal
-        application={selectedApplication}
-        isOpen={!!selectedApplication}
-        onClose={() => setSelectedApplication(null)}
-      />
     </div>
   );
 } 

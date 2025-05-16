@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { JobCard } from "@/components/job-seeker/JobCard";
 import { FiBriefcase, FiCode, FiGlobe, FiTrendingUp, FiUsers } from "react-icons/fi";
+import Image from "next/image";
 
 interface Job {
   job_id: number;
@@ -125,227 +126,280 @@ export default function HomePage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white font-sans text-gray-900">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-0 sm:px-0 lg:px-0 py-0">
-        {/* Hero Section - Redesigned */}
-        <section className="relative w-full bg-gradient-to-br from-black via-gray-900 to-gray-800 min-h-[650px] flex flex-col items-center justify-center text-center px-4 py-32 mb-0 mt-12 rounded-2xl shadow-2xl overflow-hidden">
-          {/* Subtle overlay for extra focus */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent pointer-events-none rounded-2xl" />
-          <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center">
-            <h1 className="text-6xl md:text-7xl font-extrabold text-white mb-8 font-sora leading-tight">
-              Redefining Careers with
-              <span className="inline-block mx-2 text-blue-400 animate-fade-in-out">
-                {adjectives[adjIndex]}
-              </span>
-              Insights
+      <main className="w-full max-w-[100%] mx-auto">
+        {/* Hero Section */}
+        <section className="relative w-full bg-gradient-to-br from-blue-100 via-white to-blue-50 flex flex-col items-center justify-center text-center px-4 min-h-screen border-b border-gray-100 overflow-hidden">
+          {/* SVG Background Pattern */}
+          <svg className="absolute left-0 top-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 1440 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#3b82f6" fillOpacity="0.08" d="M0,160L60,170.7C120,181,240,203,360,197.3C480,192,600,160,720,133.3C840,107,960,85,1080,101.3C1200,117,1320,171,1380,197.3L1440,224L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z" />
+          </svg>
+          <div className="w-full max-w-4xl mx-auto flex flex-col items-center relative z-10 pt-24 pb-10">
+            {/* Value Prop */}
+            <span className="inline-block px-5 py-2 rounded-full bg-blue-50 text-blue-700 text-base font-semibold mb-6 shadow-sm">Thousands of jobs. One search.</span>
+            {/* Icon/Illustration */}
+            <div className="mb-4">
+              <svg className="w-14 h-14 mx-auto text-blue-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 11c0-1.657 1.343-3 3-3s3 1.343 3 3-1.343 3-3 3-3-1.343-3-3zm0 0c0-1.657-1.343-3-3-3s-3 1.343-3 3 1.343 3 3 3 3-1.343 3-3zm0 0v2m0 4v2m-4-2h8" />
+              </svg>
+            </div>
+            {/* Dynamic Headline */}
+            <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-4 tracking-tight leading-tight">
+              Find your next <span className="text-blue-600 transition-all duration-500">{["Tech", "Design", "Marketing", "Remote"][adjIndex]}</span> opportunity
             </h1>
-            <p className="text-2xl text-gray-200 mb-14 max-w-3xl mx-auto">Discover your next opportunity with intelligent job matching</p>
-            <div className="w-full max-w-3xl mx-auto">
-              <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-                <div className="flex-1 flex items-center bg-gray-800 rounded-lg px-4 py-4">
-                  <svg className="w-6 h-6 text-gray-400 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 7v4a1 1 0 001 1h3m10 0h3a1 1 0 001-1V7m-1-4H5a2 2 0 00-2 2v2a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2z" /></svg>
-                  <input type="text" placeholder="Job Title or Keywords" className="bg-transparent outline-none text-white flex-1 placeholder-gray-400 text-lg" />
-                </div>
-                <div className="flex-1 flex items-center bg-gray-800 rounded-lg px-4 py-4">
-                  <svg className="w-6 h-6 text-gray-400 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                  <input type="text" placeholder="Location" className="bg-transparent outline-none text-white flex-1 placeholder-gray-400 text-lg" />
-                </div>
-                <button className="flex items-center px-8 py-4 bg-white text-black text-lg font-semibold rounded-lg hover:bg-gray-100 transition shadow">
-                  <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35" /></svg>
-                  Search
+            <p className="text-xl md:text-3xl text-gray-700 mb-10 max-w-3xl">
+              Search jobs, connect with top companies, and take the next step in your career.
+            </p>
+            <form className="w-full bg-white border border-gray-200 rounded-2xl shadow-2xl px-8 py-8 flex flex-col sm:flex-row gap-6 items-center justify-center">
+              <input type="text" placeholder="Job title, keywords, or company" className="flex-1 bg-transparent outline-none text-gray-900 placeholder-gray-400 text-xl px-6 py-5 rounded-xl border border-gray-100 focus:border-blue-400 transition" required />
+              <input type="text" placeholder="Location" className="flex-1 bg-transparent outline-none text-gray-900 placeholder-gray-400 text-xl px-6 py-5 rounded-xl border border-gray-100 focus:border-blue-400 transition" required />
+              <button className="flex items-center px-12 py-5 bg-blue-600 text-white text-xl font-semibold rounded-xl hover:bg-blue-700 transition-all duration-200 shadow-lg h-full" type="submit">
+                Search
+              </button>
+            </form>
+            {/* Trending Searches */}
+            <div className="mt-8 flex flex-wrap gap-3 justify-center">
+              {['React', 'Remote', 'Product Manager', 'UI/UX', 'Python'].map((trend) => (
+                <button key={trend} className="px-4 py-2 rounded-full bg-blue-50 text-blue-700 font-medium text-base hover:bg-blue-100 transition shadow-sm border border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                  {trend}
                 </button>
-              </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Add heading gap and dynamic quote before job cards */}
-        <div className="py-8" />
-        <h2 className="text-2xl font-bold text-center mb-8" id="jobs">Latest Jobs</h2>
+        {/* Job Listings Section */}
+        <section className="py-20 bg-white">
+          <div className="w-full max-w-[100%] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <span className="inline-block px-6 py-2 rounded-full bg-gray-100 text-gray-900 text-lg font-medium mb-4">Featured Opportunities</span>
+              <h2 className="text-4xl font-bold text-gray-900 mb-4">Discover Your Next Career Move</h2>
+              <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Explore opportunities that align with your skills and career goals
+              </p>
+            </div>
 
-        <div className="space-y-8">
-          {/* Job List */}
-          <div>
             {isLoading ? (
-              <div className="text-center py-12 text-gray-500">Loading jobs...</div>
+              <div className="text-center py-16">
+                <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-gray-900 border-t-transparent"></div>
+                <p className="mt-6 text-gray-600 text-lg">Loading opportunities...</p>
+              </div>
             ) : error ? (
-              <div className="text-center py-12 text-red-500">{error}</div>
+              <div className="text-center py-16">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-6">
+                  <svg className="w-8 h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p className="text-gray-900 text-lg">{error}</p>
+              </div>
             ) : filteredJobs.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">No jobs found.</div>
+              <div className="text-center py-16">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-6">
+                  <svg className="w-8 h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p className="text-gray-900 text-lg mb-4">No matching opportunities found</p>
+                <p className="text-gray-600">Try adjusting your filters or check back later for new positions</p>
+              </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                   {filteredJobs.slice(0, 6).map((job) => (
-                    <JobCard key={job.job_id} job={job} />
+                    <div key={job.job_id} className="group">
+                      <JobCard job={job} />
+                    </div>
                   ))}
                 </div>
                 {filteredJobs.length > 6 && (
-                  <div className="flex justify-center mt-8">
-                    <Link href="/login" className="inline-block px-6 py-3 bg-blue-700 text-white rounded-lg font-semibold hover:bg-blue-800 transition shadow-md">Sign in to load more jobs</Link>
+                  <div className="flex justify-center mt-16">
+                    <Link 
+                      href="/login" 
+                      className="inline-flex items-center px-8 py-4 bg-gray-900 text-white rounded-xl font-semibold hover:bg-gray-800 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                    >
+                      <span>View All Opportunities</span>
+                      <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                    </Link>
                   </div>
                 )}
               </>
             )}
           </div>
-        </div>
+        </section>
+
+        {/* Why Choose Us Section */}
+        <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+          <div className="w-full max-w-[100%] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl font-bold text-gray-900 mb-4">Why Choose Us</h2>
+              <p className="text-xl text-gray-600 max-w-2xl mx-auto">Your trusted partner in finding the perfect job opportunity</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Verified Jobs</h3>
+                <p className="text-gray-600 leading-relaxed">Every job posting is thoroughly verified to ensure authenticity and quality opportunities.</p>
+              </div>
+
+              <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Secure Platform</h3>
+                <p className="text-gray-600 leading-relaxed">Your data is protected with enterprise-grade security measures and privacy controls.</p>
+              </div>
+
+              <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Fast Application</h3>
+                <p className="text-gray-600 leading-relaxed">Apply to multiple jobs quickly with our streamlined application process.</p>
+              </div>
+
+              <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl flex items-center justify-center mb-6">
+                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">24/7 Support</h3>
+                <p className="text-gray-600 leading-relaxed">Get help whenever you need it with our dedicated support team.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-20 bg-white">
+          <div className="w-full max-w-[100%] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto text-center">
+              <h2 className="text-4xl font-bold text-gray-900 mb-6">Ready to Advance Your Career?</h2>
+              <p className="text-xl text-gray-600 mb-8">
+                Join our platform and discover opportunities that match your skills and aspirations
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link 
+                  href="/signup" 
+                  className="inline-flex items-center justify-center px-8 py-4 bg-gray-900 text-white rounded-xl font-semibold hover:bg-gray-800 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                >
+                  Get Started Free
+                </Link>
+                <Link 
+                  href="/demo" 
+                  className="inline-flex items-center justify-center px-8 py-4 bg-white text-gray-900 rounded-xl font-semibold hover:bg-gray-50 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 border border-gray-200"
+                >
+                  Learn More
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Core Features Section (horizontal timeline/stepper style) */}
-      <section className="bg-gray-50 py-16 mt-16 mb-12 rounded-2xl">
-        <h2 className="text-2xl font-bold text-center mb-14">Core Features</h2>
-        <div className="flex flex-col items-center">
-          <div className="flex flex-row items-center justify-center w-full max-w-5xl">
-            {/* Feature 1 */}
-            <div className="flex flex-col items-center flex-1 min-w-[180px]">
-              <div className="bg-blue-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-3xl mb-4 shadow-lg">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 3v18h18" /><path strokeLinecap="round" strokeLinejoin="round" d="M7 16l4-4 4 4" /></svg>
-              </div>
-              <div className="font-bold text-lg mb-2 text-center">Job Prediction Insights</div>
-              <div className="text-gray-600 text-center text-sm mb-2">Advanced analytics to predict job market trends and opportunities.</div>
-            </div>
-            {/* Connector */}
-            <div className="hidden md:flex flex-col items-center mx-2 flex-shrink-0">
-              <div className="w-16 h-1 bg-gradient-to-r from-blue-400 to-pink-400 rounded-full my-2" />
-              <div className="w-3 h-3 bg-blue-200 rounded-full border-2 border-blue-400" />
-            </div>
-            {/* Feature 2 */}
-            <div className="flex flex-col items-center flex-1 min-w-[180px]">
-              <div className="bg-pink-500 text-white rounded-full w-16 h-16 flex items-center justify-center text-3xl mb-4 shadow-lg">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" /></svg>
-              </div>
-              <div className="font-bold text-lg mb-2 text-center">Personalized Recommendations</div>
-              <div className="text-gray-600 text-center text-sm mb-2">AI-powered job matches based on your skills and preferences.</div>
-            </div>
-            {/* Connector */}
-            <div className="hidden md:flex flex-col items-center mx-2 flex-shrink-0">
-              <div className="w-16 h-1 bg-gradient-to-r from-pink-400 to-green-400 rounded-full my-2" />
-              <div className="w-3 h-3 bg-pink-200 rounded-full border-2 border-pink-400" />
-            </div>
-            {/* Feature 3 */}
-            <div className="flex flex-col items-center flex-1 min-w-[180px]">
-              <div className="bg-green-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-3xl mb-4 shadow-lg">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87" /><path strokeLinecap="round" strokeLinejoin="round" d="M9 20H4v-2a4 4 0 013-3.87" /><circle cx="9" cy="7" r="4" /><circle cx="17" cy="7" r="4" /></svg>
-              </div>
-              <div className="font-bold text-lg mb-2 text-center">Vendor Management</div>
-              <div className="text-gray-600 text-center text-sm mb-2">Streamlined tools for efficient vendor collaboration and oversight.</div>
-            </div>
-            {/* Connector */}
-            <div className="hidden md:flex flex-col items-center mx-2 flex-shrink-0">
-              <div className="w-16 h-1 bg-gradient-to-r from-green-400 to-purple-400 rounded-full my-2" />
-              <div className="w-3 h-3 bg-green-200 rounded-full border-2 border-green-400" />
-            </div>
-            {/* Feature 4 */}
-            <div className="flex flex-col items-center flex-1 min-w-[180px]">
-              <div className="bg-purple-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-3xl mb-4 shadow-lg">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2" /><path strokeLinecap="round" strokeLinejoin="round" d="M7 11V7a5 5 0 0110 0v4" /></svg>
-              </div>
-              <div className="font-bold text-lg mb-2 text-center">AI Chatbot Assistant</div>
-              <div className="text-gray-600 text-center text-sm mb-2">24/7 intelligent support for all your career-related queries.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section (highlighted speech bubbles) */}
-      <section className="bg-gradient-to-br from-blue-50 to-white py-20">
-        <h2 className="text-2xl font-bold text-center mb-14">What Our Users Say</h2>
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
-          {/* Testimonial 1 */}
-          <div className="relative flex flex-col items-center">
-            <div className="absolute -top-10 z-10">
-              <img src="/profiles/user1.jpg" alt="Jane Doe" className="w-20 h-20 rounded-full border-4 border-blue-200 shadow-lg object-cover" />
-            </div>
-            <div className="bg-white rounded-2xl shadow-xl px-8 pt-16 pb-8 mt-10 relative w-full text-center border-2 border-blue-100">
-              <svg className="w-8 h-8 text-blue-300 absolute -top-6 left-1/2 -translate-x-1/2" fill="currentColor" viewBox="0 0 24 24"><path d="M7.17 6A5.001 5.001 0 002 11c0 2.21 1.79 4 4 4 .55 0 1 .45 1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-1.1-.9-2-2-2-1.1 0-2-.9-2-2a3 3 0 013-3c.55 0 1-.45 1-1s-.45-1-1-1zm10 0a5.001 5.001 0 00-5 5c0 2.21 1.79 4 4 4 .55 0 1 .45 1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-1.1-.9-2-2-2-1.1 0-2-.9-2-2a3 3 0 013-3c.55 0 1-.45 1-1s-.45-1-1-1z" /></svg>
-              <blockquote className="italic text-gray-700 text-lg leading-relaxed mb-4">“HireHive made my job search effortless. I landed my dream job in just two weeks!”</blockquote>
-              <div className="font-semibold text-gray-900 text-base">Jane Doe</div>
-              <div className="text-gray-500 text-sm">Product Designer, Acme Corp</div>
-            </div>
-          </div>
-          {/* Testimonial 2 */}
-          <div className="relative flex flex-col items-center">
-            <div className="absolute -top-10 z-10">
-              <img src="/profiles/user2.jpg" alt="John Smith" className="w-20 h-20 rounded-full border-4 border-pink-200 shadow-lg object-cover" />
-            </div>
-            <div className="bg-white rounded-2xl shadow-xl px-8 pt-16 pb-8 mt-10 relative w-full text-center border-2 border-pink-100">
-              <svg className="w-8 h-8 text-pink-300 absolute -top-6 left-1/2 -translate-x-1/2" fill="currentColor" viewBox="0 0 24 24"><path d="M7.17 6A5.001 5.001 0 002 11c0 2.21 1.79 4 4 4 .55 0 1 .45 1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-1.1-.9-2-2-2-1.1 0-2-.9-2-2a3 3 0 013-3c.55 0 1-.45 1-1s-.45-1-1-1zm10 0a5.001 5.001 0 00-5 5c0 2.21 1.79 4 4 4 .55 0 1 .45 1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-1.1-.9-2-2-2-1.1 0-2-.9-2-2a3 3 0 013-3c.55 0 1-.45 1-1s-.45-1-1-1z" /></svg>
-              <blockquote className="italic text-gray-700 text-lg leading-relaxed mb-4">“The personalized recommendations were spot on. Highly recommend this platform!”</blockquote>
-              <div className="font-semibold text-gray-900 text-base">John Smith</div>
-              <div className="text-gray-500 text-sm">Software Engineer, Globex</div>
-            </div>
-          </div>
-          {/* Testimonial 3 */}
-          <div className="relative flex flex-col items-center">
-            <div className="absolute -top-10 z-10">
-              <img src="/profiles/user3.jpg" alt="Emily Chen" className="w-20 h-20 rounded-full border-4 border-purple-200 shadow-lg object-cover" />
-            </div>
-            <div className="bg-white rounded-2xl shadow-xl px-8 pt-16 pb-8 mt-10 relative w-full text-center border-2 border-purple-100">
-              <svg className="w-8 h-8 text-purple-300 absolute -top-6 left-1/2 -translate-x-1/2" fill="currentColor" viewBox="0 0 24 24"><path d="M7.17 6A5.001 5.001 0 002 11c0 2.21 1.79 4 4 4 .55 0 1 .45 1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-1.1-.9-2-2-2-1.1 0-2-.9-2-2a3 3 0 013-3c.55 0 1-.45 1-1s-.45-1-1-1zm10 0a5.001 5.001 0 00-5 5c0 2.21 1.79 4 4 4 .55 0 1 .45 1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-1.1-.9-2-2-2-1.1 0-2-.9-2-2a3 3 0 013-3c.55 0 1-.45 1-1s-.45-1-1-1z" /></svg>
-              <blockquote className="italic text-gray-700 text-lg leading-relaxed mb-4">“The AI chatbot answered all my questions and made the process smooth.”</blockquote>
-              <div className="font-semibold text-gray-900 text-base">Emily Chen</div>
-              <div className="text-gray-500 text-sm">HR Manager, Initech</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Modern Footer - expanded */}
-      <footer className="bg-gray-900 text-gray-200 pt-16 pb-10 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-5 gap-12">
-          {/* Brand & Newsletter */}
-          <div className="md:col-span-2 flex flex-col gap-6">
+      {/* Footer */}
+      <footer className="bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
+        <div className="w-full max-w-[100%] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
             <div>
-              <span className="text-3xl font-bold text-white mb-2 block">Hire Hive</span>
-              <span className="text-gray-400 text-base mb-4 block">Redefining Careers with AI-Driven Insights</span>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">About Us</h3>
+              <p className="text-gray-600 leading-relaxed">
+                We're dedicated to connecting talented professionals with their dream jobs through our innovative platform.
+              </p>
             </div>
-            <form className="flex flex-col sm:flex-row gap-3 mt-2">
-              <input type="email" placeholder="Your email address" className="px-4 py-3 rounded-lg bg-gray-800 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1" />
-              <button type="submit" className="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">Subscribe</button>
-            </form>
-            <div className="text-gray-400 text-sm mt-2">Get the latest jobs and updates in your inbox.</div>
-            <div className="mt-6">
-              <div className="text-gray-400 text-sm mb-1">Contact us:</div>
-              <div className="text-gray-300 text-sm">info@hirehive.com</div>
-              <div className="text-gray-300 text-sm">123 Main St, New York, NY 10001</div>
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Links</h3>
+              <ul className="space-y-3">
+                <li>
+                  <Link href="/jobs" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Browse Jobs
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/companies" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Companies
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/resources" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Resources
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Blog
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">For Employers</h3>
+              <ul className="space-y-3">
+                <li>
+                  <Link href="/employers/post-job" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Post a Job
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/employers/pricing" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Pricing
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/employers/resources" className="text-gray-600 hover:text-blue-600 transition-colors">
+                    Resources
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Us</h3>
+              <ul className="space-y-3">
+                <li className="flex items-center text-gray-600">
+                  <svg className="w-5 h-5 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  support@hirehive.com
+                </li>
+                <li className="flex items-center text-gray-600">
+                  <svg className="w-5 h-5 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  +1 (555) 123-4567
+                </li>
+              </ul>
             </div>
           </div>
-          {/* Company */}
-          <div className="flex flex-col gap-2">
-            <div className="text-lg font-semibold text-white mb-2">Company</div>
-            <a href="/about" className="hover:text-blue-400">About</a>
-            <a href="/careers" className="hover:text-blue-400">Careers</a>
-            <a href="/blog" className="hover:text-blue-400">Blog</a>
-            <a href="/press" className="hover:text-blue-400">Press</a>
-          </div>
-          {/* Product */}
-          <div className="flex flex-col gap-2">
-            <div className="text-lg font-semibold text-white mb-2">Product</div>
-            <a href="/features" className="hover:text-blue-400">Features</a>
-            <a href="/pricing" className="hover:text-blue-400">Pricing</a>
-            <a href="/integrations" className="hover:text-blue-400">Integrations</a>
-            <a href="/api" className="hover:text-blue-400">API</a>
-          </div>
-          {/* Support & Social */}
-          <div className="flex flex-col gap-2">
-            <div className="text-lg font-semibold text-white mb-2">Support</div>
-            <a href="/help" className="hover:text-blue-400">Help Center</a>
-            <a href="/contact" className="hover:text-blue-400">Contact</a>
-            <a href="/privacy" className="hover:text-blue-400">Privacy Policy</a>
-            <a href="/terms" className="hover:text-blue-400">Terms</a>
-            <div className="flex gap-4 mt-4">
-              <a href="#" className="hover:text-blue-400" aria-label="Twitter"><svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.46 6c-.77.35-1.6.59-2.47.7a4.3 4.3 0 001.88-2.37 8.59 8.59 0 01-2.72 1.04A4.28 4.28 0 0016.11 4c-2.37 0-4.29 1.92-4.29 4.29 0 .34.04.67.1.99C7.69 8.99 4.07 7.13 1.64 4.16c-.37.64-.58 1.39-.58 2.19 0 1.51.77 2.84 1.95 3.62-.72-.02-1.4-.22-1.99-.55v.06c0 2.11 1.5 3.87 3.5 4.27-.36.1-.74.16-1.13.16-.28 0-.54-.03-.8-.08.54 1.7 2.11 2.94 3.97 2.97A8.6 8.6 0 012 19.54a12.13 12.13 0 006.56 1.92c7.88 0 12.2-6.53 12.2-12.2 0-.19 0-.37-.01-.56A8.7 8.7 0 0024 4.59a8.48 8.48 0 01-2.54.7z" /></svg></a>
-              <a href="#" className="hover:text-blue-400" aria-label="LinkedIn"><svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-9h3v9zm-1.5-10.29c-.97 0-1.75-.79-1.75-1.75s.78-1.75 1.75-1.75 1.75.79 1.75 1.75-.78 1.75-1.75 1.75zm13.5 10.29h-3v-4.5c0-1.08-.02-2.47-1.5-2.47-1.5 0-1.73 1.18-1.73 2.39v4.58h-3v-9h2.89v1.23h.04c.4-.75 1.38-1.54 2.84-1.54 3.04 0 3.6 2 3.6 4.59v4.72z" /></svg></a>
-              <a href="#" className="hover:text-blue-400" aria-label="Facebook"><svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.733 0-1.325.592-1.325 1.326v21.348c0 .733.592 1.326 1.325 1.326h11.495v-9.294h-3.128v-3.622h3.128v-2.672c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.797.143v3.24l-1.918.001c-1.504 0-1.797.715-1.797 1.763v2.312h3.587l-.467 3.622h-3.12v9.294h6.116c.73 0 1.323-.593 1.323-1.326v-21.35c0-.733-.593-1.325-1.326-1.325z" /></svg></a>
+          <div className="pt-8 border-t border-gray-100">
+            <div className="flex flex-col md:flex-row justify-between items-center">
+              <p className="text-gray-600 text-sm mb-4 md:mb-0">
+                © {new Date().getFullYear()} HireHive. All rights reserved.
+              </p>
+              <div className="flex space-x-6">
+                <Link href="/privacy" className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
+                  Privacy Policy
+                </Link>
+                <Link href="/terms" className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
+                  Terms of Service
+                </Link>
+                <Link href="/cookies" className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
+                  Cookie Policy
+                </Link>
+              </div>
             </div>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-          <div className="text-gray-400">&copy; {new Date().getFullYear()} Hire Hive. All rights reserved.</div>
-          <div className="flex gap-6">
-            <a href="/privacy" className="hover:text-blue-400">Privacy Policy</a>
-            <a href="/terms" className="hover:text-blue-400">Terms of Service</a>
           </div>
         </div>
       </footer>
