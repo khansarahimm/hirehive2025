@@ -9,7 +9,7 @@ import {
   SkillOption,
 } from "@/types/job/jobTypes";
 import { useRouter } from "next/navigation";
-import { FiSave, FiArrowLeft } from "react-icons/fi";
+import { FiSave, FiArrowLeft, FiBriefcase, FiMapPin, FiDollarSign, FiClock, FiList, FiUsers, FiCalendar } from "react-icons/fi";
 import Link from "next/link";
 import Select from "react-select";
 
@@ -172,323 +172,391 @@ export default function JobForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center">
-          <Link
-            href="/vendor/jobs"
-            className="mr-4 text-gray-500 hover:text-gray-700"
+    <div className="min-h-screen bg-gray-50 text-gray-900 p-6">
+      <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-8">
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center">
+            <Link
+              href="/vendor/jobs"
+              className="mr-4 text-gray-400 hover:text-blue-700 transition"
+            >
+              <FiArrowLeft size={20} />
+            </Link>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {isEditing ? "Edit Job" : "Create New Job"}
+            </h1>
+          </div>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex items-center px-6 py-3 bg-blue-600 rounded-lg text-white font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <FiArrowLeft size={20} />
-          </Link>
-          <h1 className="text-2xl font-bold">
-            {isEditing ? "Edit Job" : "Create New Job"}
-          </h1>
+            <FiSave className="mr-2" />
+            {isSubmitting ? "Saving..." : "Save Job"}
+          </button>
         </div>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <FiSave className="mr-2" />
-          {isSubmitting ? "Saving..." : "Save Job"}
-        </button>
-      </div>
 
-      {error && (
-        <div
-          className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative"
-          role="alert"
-        >
-          <strong className="font-bold">Error: </strong>
-          <span className="block sm:inline">{error}</span>
-        </div>
-      )}
-
-      <div className="bg-white shadow-sm rounded-lg p-6">
-        <div className="grid grid-cols-1 gap-6">
-          <div>
-            <label
-              htmlFor="title"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Job Title <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              id="title"
-              name="title"
-              required
-              value={formData.title || ""}
-              onChange={handleChange}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder="e.g., Senior Software Engineer"
-            />
+        {error && (
+          <div className="bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <strong className="font-bold">Error: </strong>
+            <span className="block sm:inline">{error}</span>
           </div>
+        )}
 
-          <div>
-            <label
-              htmlFor="category_id"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Job Category
-            </label>
-            <Select
-              id="category_id"
-              name="category_id"
-              options={categories}
-              value={categories.find(
-                (option) => option.value === formData.category_id
-              )}
-              onChange={handleCategoryChange}
-              placeholder="Select a category"
-              className="mt-1 block w-full"
-              classNamePrefix="select"
-              isClearable
-            />
-          </div>
+        <div className="grid grid-cols-1 gap-8">
+          {/* Basic Information Section */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <FiBriefcase className="mr-2 text-[#5f6cff]" />
+              Basic Information
+            </h2>
+            <div className="space-y-6">
+              <div>
+                <label htmlFor="title" className="block text-sm font-medium text-gray-500 mb-2">
+                  Job Title <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  required
+                  value={formData.title || ""}
+                  onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="e.g., Senior Software Engineer"
+                />
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label
-                htmlFor="job_type"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Job Type <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="job_type"
-                name="job_type"
-                required
-                value={formData.job_type || ""}
-                onChange={handleChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              >
-                <option value={JobType.REMOTE}>Remote</option>
-                <option value={JobType.ONSITE}>On-site</option>
-                <option value={JobType.HYBRID}>Hybrid</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="location"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Location
-              </label>
-              <input
-                type="text"
-                id="location"
-                name="location"
-                value={formData.location || ""}
-                onChange={handleChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                placeholder="e.g., New York, NY"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="status"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Status <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="status"
-                name="status"
-                required
-                value={formData.status || ""}
-                onChange={handleChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              >
-                <option value={JobStatus.ACTIVE}>Active</option>
-                <option value={JobStatus.CLOSED}>Closed</option>
-              </select>
+              <div>
+                <label htmlFor="category_id" className="block text-sm font-medium text-gray-500 mb-2">
+                  Job Category
+                </label>
+                <Select
+                  id="category_id"
+                  name="category_id"
+                  options={categories}
+                  value={categories.find((option) => option.value === formData.category_id)}
+                  onChange={handleCategoryChange}
+                  placeholder="Select a category"
+                  className="react-select-container"
+                  classNamePrefix="react-select"
+                  isClearable
+                  styles={{
+                    control: (base, state) => ({
+                      ...base,
+                      backgroundColor: '#f8fafc',
+                      borderColor: state.isFocused ? '#5f6cff' : '#e5e7eb',
+                      boxShadow: state.isFocused ? '0 0 0 2px #c7d2fe' : undefined,
+                      '&:hover': {
+                        borderColor: '#5f6cff',
+                      },
+                      minHeight: 44,
+                    }),
+                    menu: (base) => ({
+                      ...base,
+                      backgroundColor: '#fff',
+                      border: '1px solid #e5e7eb',
+                      zIndex: 20,
+                    }),
+                    option: (base, state) => ({
+                      ...base,
+                      backgroundColor: state.isFocused ? '#e0e7ff' : '#fff',
+                      color: '#1e293b',
+                      '&:hover': {
+                        backgroundColor: '#e0e7ff',
+                      },
+                    }),
+                    singleValue: (base) => ({
+                      ...base,
+                      color: '#1e293b',
+                    }),
+                    input: (base) => ({
+                      ...base,
+                      color: '#1e293b',
+                    }),
+                  }}
+                />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="salary_min"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Minimum Salary
-              </label>
-              <input
-                type="number"
-                id="salary_min"
-                name="salary_min"
-                value={formData.salary_min || ""}
-                onChange={handleNumberChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                placeholder="e.g., 50000"
-                min="0"
-                step="1000"
-              />
-            </div>
+          {/* Location & Type Section */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <FiMapPin className="mr-2 text-[#5f6cff]" />
+              Location & Type
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="job_type" className="block text-sm font-medium text-gray-500 mb-2">
+                  Job Type <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="job_type"
+                  name="job_type"
+                  required
+                  value={formData.job_type || ""}
+                  onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                >
+                  <option value={JobType.REMOTE}>Remote</option>
+                  <option value={JobType.ONSITE}>On-site</option>
+                  <option value={JobType.HYBRID}>Hybrid</option>
+                </select>
+              </div>
 
-            <div>
-              <label
-                htmlFor="salary_max"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Maximum Salary
-              </label>
-              <input
-                type="number"
-                id="salary_max"
-                name="salary_max"
-                value={formData.salary_max || ""}
-                onChange={handleNumberChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                placeholder="e.g., 80000"
-                min="0"
-                step="1000"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="experience_min"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Minimum Experience (years)
-              </label>
-              <input
-                type="number"
-                id="experience_min"
-                name="experience_min"
-                value={formData.experience_min || ""}
-                onChange={handleNumberChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                placeholder="e.g., 2"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="experience_max"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Maximum Experience (years)
-              </label>
-              <input
-                type="number"
-                id="experience_max"
-                name="experience_max"
-                value={formData.experience_max || ""}
-                onChange={handleNumberChange}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                placeholder="e.g., 5"
-                min="0"
-              />
+              <div>
+                <label htmlFor="location" className="block text-sm font-medium text-gray-500 mb-2">
+                  Location
+                </label>
+                <input
+                  type="text"
+                  id="location"
+                  name="location"
+                  value={formData.location || ""}
+                  onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="e.g., New York, NY"
+                />
+              </div>
             </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="expiry_date"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Expiry Date
-            </label>
-            <input
-              type="date"
-              id="expiry_date"
-              name="expiry_date"
-              value={
-                formData.expiry_date
-                  ? new Date(formData.expiry_date).toISOString().split("T")[0]
-                  : ""
-              }
-              onChange={handleChange}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              min={new Date().toISOString().split("T")[0]}
-            />
+          {/* Salary & Experience Section */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <FiDollarSign className="mr-2 text-[#5f6cff]" />
+              Salary & Experience
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="salary_min" className="block text-sm font-medium text-gray-500 mb-2">
+                  Minimum Salary
+                </label>
+                <input
+                  type="number"
+                  id="salary_min"
+                  name="salary_min"
+                  value={formData.salary_min || ""}
+                  onChange={handleNumberChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="e.g., 50000"
+                  min="0"
+                  step="1000"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="salary_max" className="block text-sm font-medium text-gray-500 mb-2">
+                  Maximum Salary
+                </label>
+                <input
+                  type="number"
+                  id="salary_max"
+                  name="salary_max"
+                  value={formData.salary_max || ""}
+                  onChange={handleNumberChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="e.g., 80000"
+                  min="0"
+                  step="1000"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="experience_min" className="block text-sm font-medium text-gray-500 mb-2">
+                  Minimum Experience (years)
+                </label>
+                <input
+                  type="number"
+                  id="experience_min"
+                  name="experience_min"
+                  value={formData.experience_min || ""}
+                  onChange={handleNumberChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="e.g., 2"
+                  min="0"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="experience_max" className="block text-sm font-medium text-gray-500 mb-2">
+                  Maximum Experience (years)
+                </label>
+                <input
+                  type="number"
+                  id="experience_max"
+                  name="experience_max"
+                  value={formData.experience_max || ""}
+                  onChange={handleNumberChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="e.g., 5"
+                  min="0"
+                />
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="skills"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+          {/* Skills Section */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <FiList className="mr-2 text-[#5f6cff]" />
               Required Skills
-            </label>
-            <Select
-              id="skills"
-              isMulti
-              name="skills"
-              options={skills}
-              value={selectedSkills}
-              onChange={handleSkillsChange}
-              placeholder="Select skills"
-              className="mt-1 block w-full"
-              classNamePrefix="select"
-            />
+            </h2>
+            <div>
+              <Select
+                id="skills"
+                isMulti
+                name="skills"
+                options={skills}
+                value={selectedSkills}
+                onChange={handleSkillsChange}
+                placeholder="Select skills"
+                className="react-select-container"
+                classNamePrefix="react-select"
+                styles={{
+                  control: (base, state) => ({
+                    ...base,
+                    backgroundColor: '#f8fafc',
+                    borderColor: state.isFocused ? '#5f6cff' : '#e5e7eb',
+                    boxShadow: state.isFocused ? '0 0 0 2px #c7d2fe' : undefined,
+                    '&:hover': {
+                      borderColor: '#5f6cff',
+                    },
+                    minHeight: 44,
+                  }),
+                  menu: (base) => ({
+                    ...base,
+                    backgroundColor: '#fff',
+                    border: '1px solid #e5e7eb',
+                    zIndex: 20,
+                  }),
+                  option: (base, state) => ({
+                    ...base,
+                    backgroundColor: state.isFocused ? '#e0e7ff' : '#fff',
+                    color: '#1e293b',
+                    '&:hover': {
+                      backgroundColor: '#e0e7ff',
+                    },
+                  }),
+                  multiValue: (base) => ({
+                    ...base,
+                    backgroundColor: '#e0e7ff',
+                  }),
+                  multiValueLabel: (base) => ({
+                    ...base,
+                    color: '#1e293b',
+                  }),
+                  multiValueRemove: (base) => ({
+                    ...base,
+                    color: '#1e293b',
+                    '&:hover': {
+                      backgroundColor: '#c7d2fe',
+                      color: '#1e293b',
+                    },
+                  }),
+                }}
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="description"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Job Description <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              required
-              value={formData.description || ""}
-              onChange={handleChange}
-              rows={5}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder="Describe the job role, responsibilities, and other details..."
-            />
+          {/* Description & Requirements Section */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <FiUsers className="mr-2 text-[#5f6cff]" />
+              Description & Requirements
+            </h2>
+            <div className="space-y-6">
+              <div>
+                <label htmlFor="description" className="block text-sm font-medium text-gray-500 mb-2">
+                  Job Description <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="description"
+                  name="description"
+                  required
+                  value={formData.description || ""}
+                  onChange={handleChange}
+                  rows={5}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="Describe the job role, responsibilities, and other details..."
+                />
+              </div>
+
+              <div>
+                <label htmlFor="requirements" className="block text-sm font-medium text-gray-500 mb-2">
+                  Requirements
+                </label>
+                <textarea
+                  id="requirements"
+                  name="requirements"
+                  value={formData.requirements || ""}
+                  onChange={handleChange}
+                  rows={4}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="List the requirements for this job..."
+                />
+              </div>
+
+              <div>
+                <label htmlFor="who_should_apply" className="block text-sm font-medium text-gray-500 mb-2">
+                  Who Should Apply
+                </label>
+                <textarea
+                  id="who_should_apply"
+                  name="who_should_apply"
+                  value={formData.who_should_apply || ""}
+                  onChange={handleChange}
+                  rows={3}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  placeholder="Describe the ideal candidate for this position..."
+                />
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="requirements"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Requirements
-            </label>
-            <textarea
-              id="requirements"
-              name="requirements"
-              value={formData.requirements || ""}
-              onChange={handleChange}
-              rows={4}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder="List the requirements for this job..."
-            />
-          </div>
+          {/* Status & Expiry Section */}
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <FiCalendar className="mr-2 text-[#5f6cff]" />
+              Status & Expiry
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="status" className="block text-sm font-medium text-gray-500 mb-2">
+                  Status <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="status"
+                  name="status"
+                  required
+                  value={formData.status || ""}
+                  onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                >
+                  <option value={JobStatus.ACTIVE}>Active</option>
+                  <option value={JobStatus.CLOSED}>Closed</option>
+                </select>
+              </div>
 
-          <div>
-            <label
-              htmlFor="who_should_apply"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Who Should Apply
-            </label>
-            <textarea
-              id="who_should_apply"
-              name="who_should_apply"
-              value={formData.who_should_apply || ""}
-              onChange={handleChange}
-              rows={3}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder="Describe the ideal candidate for this position..."
-            />
+              <div>
+                <label htmlFor="expiry_date" className="block text-sm font-medium text-gray-500 mb-2">
+                  Expiry Date
+                </label>
+                <input
+                  type="date"
+                  id="expiry_date"
+                  name="expiry_date"
+                  value={formData.expiry_date ? new Date(formData.expiry_date).toISOString().split("T")[0] : ""}
+                  onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                  min={new Date().toISOString().split("T")[0]}
+                />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }

@@ -47,3 +47,33 @@ export const calculateProfileCompletion = (profileData: any): number => {
   // Calculate percentage
   return Math.round((completedWeight / totalWeight) * 100);
 };
+
+/**
+ * Get missing/completed items for vendor profile progress checklist
+ * @param {Object} profileData - The vendor profile data
+ * @returns {Array<{label: string, completed: boolean}>}
+ */
+export const getVendorProfileMissingItems = (profileData: any) => {
+  if (!profileData) return [];
+  const fields = [
+    { name: "company_name", label: "Add company name" },
+    { name: "description", label: "Add company description" },
+    { name: "industry", label: "Add industry" },
+    { name: "headquarters", label: "Add headquarters location" },
+    { name: "why_join_us", label: "Add 'Why Join Us'" },
+    { name: "contact_email", label: "Add contact email" },
+    { name: "logo", label: "Upload company logo" },
+    { name: "website", label: "Add company website" },
+    { name: "benefits", label: "Add company benefits" },
+    { name: "company_size", label: "Add company size" },
+    { name: "founded_year", label: "Add founded year" },
+  ];
+  return fields.map(field => ({
+    label: field.label,
+    completed:
+      profileData[field.name] &&
+      (typeof profileData[field.name] === "string"
+        ? profileData[field.name].trim() !== ""
+        : true),
+  }));
+};

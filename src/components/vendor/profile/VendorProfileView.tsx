@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { VendorProfileFormData } from "@/types/vendor/vendorTypes";
-import { FiEdit2, FiSave, FiX } from "react-icons/fi";
+import { FiEdit2, FiSave, FiX, FiCheckCircle } from "react-icons/fi";
 import Image from "next/image";
 
 interface SectionProps {
@@ -20,33 +20,33 @@ const Section: React.FC<SectionProps> = ({
   onCancel,
   children,
 }) => (
-  <div className="bg-white rounded-xl shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] p-8 mb-6">
+  <div className="bg-white rounded-2xl p-8 border border-gray-100 mb-8 shadow">
     <div className="flex justify-between items-center mb-6">
-      <h2 className="text-2xl font-semibold text-gray-800">{title}</h2>
+      <h2 className="text-xl text-gray-900">{title}</h2>
       <div className="flex gap-3">
         {!isEditing ? (
           <button
             onClick={onEdit}
-            className="text-gray-600 hover:text-blue-600 flex items-center gap-2 px-4 py-2 rounded-lg transition-colors duration-200 hover:bg-blue-50"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-blue-600 text-white font-medium shadow hover:bg-blue-700 transition-all text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
           >
             <FiEdit2 size={18} />
-            <span className="text-sm font-medium">Edit</span>
+            Edit
           </button>
         ) : (
           <>
             <button
               onClick={onSave}
-              className="text-green-600 hover:text-green-700 flex items-center gap-2 px-4 py-2 rounded-lg transition-colors duration-200 hover:bg-green-50"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-green-600 text-white font-medium shadow hover:bg-green-700 transition-all text-sm focus:outline-none focus:ring-2 focus:ring-green-200"
             >
               <FiSave size={18} />
-              <span className="text-sm font-medium">Save</span>
+              Save
             </button>
             <button
               onClick={onCancel}
-              className="text-red-600 hover:text-red-700 flex items-center gap-2 px-4 py-2 rounded-lg transition-colors duration-200 hover:bg-red-50"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-gray-100 text-gray-700 font-medium shadow hover:bg-gray-200 transition-all text-sm focus:outline-none focus:ring-2 focus:ring-gray-200"
             >
               <FiX size={18} />
-              <span className="text-sm font-medium">Cancel</span>
+              Cancel
             </button>
           </>
         )}
@@ -118,10 +118,46 @@ export function VendorProfileView({
     }
   };
 
+  // Calculate profile completeness
+  const fields = [
+    profile.company_name,
+    profile.website,
+    profile.industry,
+    profile.company_size,
+    profile.headquarters,
+    profile.contact_email,
+    profile.contact_phone,
+    profile.description,
+    profile.why_join_us,
+    profile.benefits,
+    profile.social_linkedin,
+    profile.social_twitter,
+    profile.social_facebook,
+    profile.logo,
+  ];
+  const completedFields = fields.filter(Boolean).length;
+  const completeness = Math.round((completedFields / fields.length) * 100);
+
   return (
-    <div className="w-full min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
+    <div className="w-full min-h-screen bg-gray-50 text-gray-900">
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        {/* Profile Completeness Bar */}
+        <div className="mb-10">
+          <div className="flex items-center gap-4 mb-2">
+            <span className="text-base font-semibold text-gray-900">Profile Completeness</span>
+            {completeness === 100 && (
+              <span className="inline-flex items-center gap-1 text-green-600 font-medium"><FiCheckCircle /> Complete</span>
+            )}
+          </div>
+          <div className="w-full h-2 bg-gray-100 rounded-full">
+            <div
+              className="h-full bg-blue-600 rounded-full transition-all duration-500"
+              style={{ width: `${completeness}%` }}
+            ></div>
+          </div>
+          <div className="mt-1 text-xs text-gray-500 font-medium">{completeness}% complete</div>
+        </div>
+        <div className="flex flex-col lg:flex-row gap-10">
           {/* Right side - Logo Section */}
           <div className="lg:w-1/3 lg:order-2">
             <Section
@@ -132,7 +168,7 @@ export function VendorProfileView({
               onCancel={() => handleCancel("logo")}
             >
               <div className="flex flex-col items-center">
-                <div className="relative w-full aspect-square max-w-md rounded-xl overflow-hidden bg-white shadow-sm">
+                <div className="relative w-full aspect-square max-w-md rounded-xl overflow-hidden bg-gray-50 border border-gray-100 shadow">
                   {profile.logo ? (
                     <Image
                       src={profile.logo}
@@ -141,7 +177,7 @@ export function VendorProfileView({
                       className="object-contain p-4"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
+                    <div className="w-full h-full flex items-center justify-center border-2 border-dashed border-blue-200 rounded-xl bg-gray-50">
                       <span className="text-gray-400 text-lg">
                         Company Logo
                       </span>
@@ -159,7 +195,7 @@ export function VendorProfileView({
                     />
                     <label
                       htmlFor="logo-upload"
-                      className="w-full flex items-center justify-center px-6 py-3 border border-gray-300 shadow-sm rounded-lg text-base font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200 cursor-pointer"
+                      className="w-full flex items-center justify-center px-6 py-3 border border-gray-200 shadow rounded-lg text-base font-medium text-gray-900 bg-gray-50 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-200 transition-colors duration-200 cursor-pointer"
                     >
                       {isUploading ? "Uploading..." : "Upload New Logo"}
                     </label>
@@ -190,15 +226,15 @@ export function VendorProfileView({
                       name="company_name"
                       value={tempData.company_name || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
-                    <p className="text-lg text-gray-900">
+                    <p className="text-base text-gray-900">
                       {profile.company_name}
                     </p>
                   )}
                 </div>
-                <div className="md:col-span-2">
+                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Website
                   </label>
@@ -208,7 +244,7 @@ export function VendorProfileView({
                       name="website"
                       value={tempData.website || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -217,7 +253,7 @@ export function VendorProfileView({
                           href={profile.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline"
+                          className="text-blue-600 hover:underline"
                         >
                           {profile.website}
                         </a>
@@ -237,7 +273,7 @@ export function VendorProfileView({
                       name="industry"
                       value={tempData.industry || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -255,7 +291,7 @@ export function VendorProfileView({
                       name="company_size"
                       value={tempData.company_size || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -285,7 +321,7 @@ export function VendorProfileView({
                       name="headquarters"
                       value={tempData.headquarters || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -303,7 +339,7 @@ export function VendorProfileView({
                       name="contact_email"
                       value={tempData.contact_email || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -321,7 +357,7 @@ export function VendorProfileView({
                       name="contact_phone"
                       value={tempData.contact_phone || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -347,7 +383,7 @@ export function VendorProfileView({
                     value={tempData.description || ""}
                     onChange={handleInputChange}
                     rows={6}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     placeholder="Describe your company..."
                   />
                 ) : (
@@ -373,7 +409,7 @@ export function VendorProfileView({
                     value={tempData.why_join_us || ""}
                     onChange={handleInputChange}
                     rows={6}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     placeholder="Why should candidates join your company..."
                   />
                 ) : (
@@ -399,7 +435,7 @@ export function VendorProfileView({
                     value={tempData.benefits || ""}
                     onChange={handleInputChange}
                     rows={6}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     placeholder="List the benefits you offer..."
                   />
                 ) : (
@@ -429,7 +465,7 @@ export function VendorProfileView({
                       name="social_linkedin"
                       value={tempData.social_linkedin || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -438,7 +474,7 @@ export function VendorProfileView({
                           href={profile.social_linkedin}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline"
+                          className="text-blue-600 hover:underline"
                         >
                           {profile.social_linkedin}
                         </a>
@@ -458,7 +494,7 @@ export function VendorProfileView({
                       name="social_twitter"
                       value={tempData.social_twitter || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -467,7 +503,7 @@ export function VendorProfileView({
                           href={profile.social_twitter}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline"
+                          className="text-blue-600 hover:underline"
                         >
                           {profile.social_twitter}
                         </a>
@@ -487,7 +523,7 @@ export function VendorProfileView({
                       name="social_facebook"
                       value={tempData.social_facebook || ""}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                     />
                   ) : (
                     <p className="text-gray-900">
@@ -496,7 +532,7 @@ export function VendorProfileView({
                           href={profile.social_facebook}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline"
+                          className="text-blue-600 hover:underline"
                         >
                           {profile.social_facebook}
                         </a>

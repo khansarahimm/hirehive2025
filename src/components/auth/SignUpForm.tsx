@@ -9,6 +9,7 @@ import { Button } from '../common/Button/Button';
 import { RoleSelector } from './RoleSelector';
 import { signUpSchema } from '@/lib/validations/auth';
 import type { SignUpData } from '@/types/auth';
+import { FiAlertCircle, FiUser, FiMail, FiLock, FiCheck } from 'react-icons/fi';
 
 export function SignUpForm() {
   const router = useRouter();
@@ -49,52 +50,105 @@ export function SignUpForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {error && (
-        <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
-          {error}
+    <div className="w-full max-w-md mx-auto">
+      <div className="text-center mb-8">
+       
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {error && (
+          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3">
+            <FiAlertCircle className="text-red-400 flex-shrink-0" />
+            <p className="text-sm text-red-400">{error}</p>
+          </div>
+        )}
+
+        <Input
+          label="Full Name"
+          placeholder="Enter your full name"
+          {...register('name')}
+          error={errors.name?.message}
+        />
+
+        <Input
+          label="Email Address"
+          type="email"
+          placeholder="Enter your email"
+          {...register('email')}
+          error={errors.email?.message}
+        />
+
+        <Input
+          label="Password"
+          type="password"
+          placeholder="Create a password"
+          {...register('password')}
+          error={errors.password?.message}
+        />
+
+        <Input
+          label="Confirm Password"
+          type="password"
+          placeholder="Confirm your password"
+          {...register('confirmPassword')}
+          error={errors.confirmPassword?.message}
+        />
+
+        <div className="space-y-2 mt-2">
+          <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+            Sign up as
+          </label>
+          <RoleSelector
+            {...register('role')}
+            error={errors.role?.message}
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition"
+          />
+          {errors.role?.message && (
+            <p className="text-sm text-red-500 mt-1">{errors.role.message}</p>
+          )}
         </div>
-      )}
 
-      <Input
-        label="Full Name"
-        {...register('name')}
-        error={errors.name?.message}
-      />
+        <div className="space-y-4">
+          <div className="flex items-start">
+            <div className="flex items-center h-5">
+              <input
+                id="terms"
+                name="terms"
+                type="checkbox"
+                required
+                className="h-4 w-4 rounded border-gray-200 bg-white text-blue-600 focus:ring-blue-400"
+              />
+            </div>
+            <div className="ml-3 text-sm">
+              <label htmlFor="terms" className="text-gray-600">
+                I agree to the{' '}
+                <a href="#" className="text-blue-600 hover:text-blue-700 transition-colors">
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a href="#" className="text-blue-600 hover:text-blue-700 transition-colors">
+                  Privacy Policy
+                </a>
+              </label>
+            </div>
+          </div>
+        </div>
 
-      <Input
-        label="Email Address"
-        type="email"
-        {...register('email')}
-        error={errors.email?.message}
-      />
+        <Button
+          type="submit"
+          isLoading={isLoading}
+          className="w-full py-3 text-base font-semibold rounded-xl mt-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg border-0"
+        >
+          Sign Up
+        </Button>
 
-      <Input
-        label="Password"
-        type="password"
-        {...register('password')}
-        error={errors.password?.message}
-      />
-
-      <Input
-        label="Confirm Password"
-        type="password"
-        {...register('confirmPassword')}
-        error={errors.confirmPassword?.message}
-      />
-
-      <RoleSelector
-        {...register('role')}
-        error={errors.role?.message}
-      />
-
-      <Button
-        type="submit"
-        isLoading={isLoading}
-        className="w-full"
-      >
-        Create Account
-      </Button>
-    </form>
+        <p className="text-center text-sm text-gray-500">
+          Have an account?{' '}
+          <a href="/login" className="text-blue-600 hover:text-blue-700 transition-colors font-medium">
+            Sign in
+          </a>
+        </p>
+      </form>
+    </div>
   );
 } 

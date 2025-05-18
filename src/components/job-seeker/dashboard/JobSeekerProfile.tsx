@@ -17,6 +17,12 @@ interface Profile {
   experience: string | null;
   resume: string | null;
   photo: string | null;
+  phone: string | null;
+  linkedin: string | null;
+  website: string | null;
+  skills: string | null;
+  location: string | null;
+  bio: string | null;
   users: User;
 }
 
@@ -25,6 +31,12 @@ interface FormData {
   experience: string;
   photo: File | null;
   resume: File | null;
+  phone: string;
+  linkedin: string;
+  website: string;
+  skills: string;
+  location: string;
+  bio: string;
 }
 
 export function JobSeekerProfile() {
@@ -37,6 +49,12 @@ export function JobSeekerProfile() {
     experience: '',
     photo: null,
     resume: null,
+    phone: '',
+    linkedin: '',
+    website: '',
+    skills: '',
+    location: '',
+    bio: '',
   });
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -74,6 +92,12 @@ export function JobSeekerProfile() {
           experience: data.experience || '',
           photo: null,
           resume: null,
+          phone: data.phone || '',
+          linkedin: data.linkedin || '',
+          website: data.website || '',
+          skills: data.skills || '',
+          location: data.location || '',
+          bio: data.bio || '',
         });
         if (data.photo) {
           setPreviewPhoto(data.photo);
@@ -157,6 +181,12 @@ export function JobSeekerProfile() {
       const formDataToSend = new FormData();
       formDataToSend.append('education', formData.education);
       formDataToSend.append('experience', formData.experience);
+      formDataToSend.append('phone', formData.phone);
+      formDataToSend.append('linkedin', formData.linkedin);
+      formDataToSend.append('website', formData.website);
+      formDataToSend.append('skills', formData.skills);
+      formDataToSend.append('location', formData.location);
+      formDataToSend.append('bio', formData.bio);
       if (formData.photo) {
         formDataToSend.append('photo', formData.photo);
       }
@@ -185,11 +215,11 @@ export function JobSeekerProfile() {
 
   if (isLoading) {
     return (
-      <div className="bg-white border border-[#d0d7de] rounded-lg p-6">
+      <div className="bg-white border border-gray-100 rounded-2xl p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
-          <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-8 bg-gray-100 rounded w-1/4"></div>
+          <div className="h-4 bg-gray-100 rounded w-3/4"></div>
+          <div className="h-4 bg-gray-100 rounded w-1/2"></div>
         </div>
       </div>
     );
@@ -197,13 +227,13 @@ export function JobSeekerProfile() {
 
   if (error) {
     return (
-      <div className="bg-white border border-[#d0d7de] rounded-lg p-6">
+      <div className="bg-white border border-gray-100 rounded-2xl p-6">
         <div className="text-center">
-          <p className="text-[#6e7681] mb-4">{error}</p>
+          <p className="text-gray-600 mb-4">{error}</p>
           {error.includes('find your profile') && (
             <button
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#1f6feb] hover:bg-[#1f6feb]/90 rounded-md"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md"
             >
               Set Up Your Profile
             </button>
@@ -215,12 +245,12 @@ export function JobSeekerProfile() {
 
   if (!profile) {
     return (
-      <div className="bg-white border border-[#d0d7de] rounded-lg p-6">
+      <div className="bg-white border border-gray-100 rounded-2xl p-6">
         <div className="text-center">
-          <p className="text-[#6e7681] mb-4">We couldn't find your profile. Let's set it up!</p>
+          <p className="text-gray-600 mb-4">We couldn't find your profile. Let's set it up!</p>
           <button
             onClick={() => setIsEditing(true)}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#1f6feb] hover:bg-[#1f6feb]/90 rounded-md"
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md"
           >
             Set Up Your Profile
           </button>
@@ -233,11 +263,11 @@ export function JobSeekerProfile() {
   const missingFields = getMissingFields();
 
   return (
-    <div className="bg-white border border-[#d0d7de] rounded-lg p-6">
+    <div className="bg-white border border-gray-100 rounded-2xl p-8">
       {/* Profile Header */}
       <div className="flex justify-between items-start mb-6">
         <div className="flex items-center space-x-4">
-          <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-100">
+          <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-100 border border-gray-200">
             {previewPhoto ? (
               <Image
                 src={previewPhoto}
@@ -252,14 +282,14 @@ export function JobSeekerProfile() {
             )}
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-[#0d1117]">{profile.users.name}</h2>
-            <p className="text-sm text-[#6e7681]">{profile.users.email}</p>
+            <h2 className="text-2xl font-bold text-gray-900">{profile.users.name}</h2>
+            <p className="text-sm text-gray-500">{profile.users.email}</p>
           </div>
         </div>
         {!isEditing && (
           <button
             onClick={() => setIsEditing(true)}
-            className="px-4 py-2 text-sm font-medium text-[#1f6feb] hover:bg-[#f6f8fa] rounded-md flex items-center space-x-2"
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md flex items-center space-x-2"
           >
             <FiEdit2 className="w-4 h-4" />
             <span>Edit Profile</span>
@@ -269,32 +299,32 @@ export function JobSeekerProfile() {
 
       {/* Profile Completion Status */}
       {completionPercentage < 100 && (
-        <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
+        <div className="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-md">
           <div className="flex justify-between items-center mb-2">
-            <h3 className="text-sm font-medium text-yellow-800">Profile Completion</h3>
-            <span className="text-sm font-medium text-yellow-800">{completionPercentage}%</span>
+            <h3 className="text-sm font-medium text-blue-700">Profile Completion</h3>
+            <span className="text-sm font-medium text-blue-700">{completionPercentage}%</span>
           </div>
-          <div className="w-full bg-yellow-200 rounded-full h-2">
+          <div className="w-full bg-gray-100 rounded-full h-2">
             <div
-              className="bg-yellow-500 h-2 rounded-full transition-all duration-300"
+              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
               style={{ width: `${completionPercentage}%` }}
             />
           </div>
-          <p className="mt-2 text-sm text-yellow-700">
+          <p className="mt-2 text-sm text-gray-500">
             Missing fields: {missingFields.join(', ')}
           </p>
         </div>
       )}
 
       {isEditing ? (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6 bg-white border border-gray-100 rounded-2xl p-8">
           {/* Photo Upload */}
           <div>
-            <label className="block text-sm font-medium text-[#0d1117] mb-2">
+            <label className="block text-sm font-medium text-white mb-2">
               Profile Photo
             </label>
             <div className="flex items-center space-x-4">
-              <div className="relative w-24 h-24 rounded-full overflow-hidden bg-gray-100">
+              <div className="relative w-24 h-24 rounded-full overflow-hidden bg-white/10 border border-white/20">
                 {previewPhoto ? (
                   <>
                     <Image
@@ -334,12 +364,12 @@ export function JobSeekerProfile() {
                 <button
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
-                  className="px-4 py-2 text-sm font-medium text-[#1f6feb] hover:bg-[#f6f8fa] rounded-md flex items-center space-x-2"
+                  className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-md flex items-center space-x-2"
                 >
                   <FiUpload className="w-4 h-4" />
                   <span>Upload Photo</span>
                 </button>
-                <p className="mt-1 text-xs text-[#6e7681]">
+                <p className="mt-1 text-xs text-gray-400">
                   JPG, PNG or GIF (max. 5MB)
                 </p>
               </div>
@@ -348,11 +378,11 @@ export function JobSeekerProfile() {
 
           {/* Resume Upload */}
           <div>
-            <label className="block text-sm font-medium text-[#0d1117] mb-2">
+            <label className="block text-sm font-medium text-white mb-2">
               Resume
             </label>
             <div className="flex items-center space-x-4">
-              <div className="flex items-center justify-center w-24 h-24 rounded-lg border-2 border-dashed border-gray-300 bg-gray-50">
+              <div className="flex items-center justify-center w-24 h-24 rounded-lg border-2 border-dashed border-white/20 bg-white/5">
                 <FiFileText className="w-8 h-8 text-gray-400" />
               </div>
               <div>
@@ -366,16 +396,16 @@ export function JobSeekerProfile() {
                 <button
                   type="button"
                   onClick={() => resumeInputRef.current?.click()}
-                  className="px-4 py-2 text-sm font-medium text-[#1f6feb] hover:bg-[#f6f8fa] rounded-md flex items-center space-x-2"
+                  className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-md flex items-center space-x-2"
                 >
                   <FiUpload className="w-4 h-4" />
                   <span>Upload Resume</span>
                 </button>
-                <p className="mt-1 text-xs text-[#6e7681]">
+                <p className="mt-1 text-xs text-gray-400">
                   PDF format (max. 5MB)
                 </p>
                 {formData.resume && (
-                  <p className="mt-1 text-sm text-green-600">
+                  <p className="mt-1 text-sm text-green-400">
                     {formData.resume.name}
                   </p>
                 )}
@@ -383,49 +413,80 @@ export function JobSeekerProfile() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="education" className="block text-sm font-medium text-[#0d1117] mb-1">
-              Education <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              id="education"
-              value={formData.education}
-              onChange={(e) => setFormData(prev => ({ ...prev, education: e.target.value }))}
-              rows={4}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1f6feb] focus:border-transparent ${
-                !formData.education ? 'border-red-300' : 'border-[#d0d7de]'
-              }`}
-              placeholder="Enter your educational background"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="experience" className="block text-sm font-medium text-[#0d1117] mb-1">
-              Experience <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              id="experience"
-              value={formData.experience}
-              onChange={(e) => setFormData(prev => ({ ...prev, experience: e.target.value }))}
-              rows={4}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1f6feb] focus:border-transparent ${
-                !formData.experience ? 'border-red-300' : 'border-[#d0d7de]'
-              }`}
-              placeholder="Enter your work experience"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-900 mb-2">Phone Number</label>
+              <input
+                type="tel"
+                value={formData.phone}
+                onChange={e => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                placeholder="Enter your phone number"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-900 mb-2">LinkedIn URL</label>
+              <input
+                type="url"
+                value={formData.linkedin}
+                onChange={e => setFormData(prev => ({ ...prev, linkedin: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                placeholder="https://linkedin.com/in/yourprofile"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-900 mb-2">Portfolio/Website</label>
+              <input
+                type="url"
+                value={formData.website}
+                onChange={e => setFormData(prev => ({ ...prev, website: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                placeholder="https://yourwebsite.com"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-900 mb-2">Skills</label>
+              <input
+                type="text"
+                value={formData.skills}
+                onChange={e => setFormData(prev => ({ ...prev, skills: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                placeholder="e.g. React, Python, Project Management"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-900 mb-2">Location</label>
+              <input
+                type="text"
+                value={formData.location}
+                onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                placeholder="City, Country"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-900 mb-2">Short Bio</label>
+              <textarea
+                value={formData.bio}
+                onChange={e => setFormData(prev => ({ ...prev, bio: e.target.value }))}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                placeholder="Tell us a little about yourself..."
+              />
+            </div>
           </div>
 
           <div className="flex justify-end space-x-3">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="px-4 py-2 text-sm font-medium text-[#0d1117] hover:bg-[#f6f8fa] rounded-md"
+              className="px-4 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-md"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-[#1f6feb] hover:bg-[#1f6feb]/90 rounded-md"
+              className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-md"
             >
               Save Changes
             </button>
@@ -434,37 +495,91 @@ export function JobSeekerProfile() {
       ) : (
         <div className="space-y-6">
           <div>
-            <h3 className="text-sm font-medium text-[#0d1117] mb-1">Education</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Education</h3>
             {profile.education ? (
-              <p className="text-[#6e7681] whitespace-pre-wrap">{profile.education}</p>
+              <p className="text-gray-700 whitespace-pre-wrap">{profile.education}</p>
             ) : (
-              <p className="text-[#6e7681] italic">No education information provided</p>
+              <p className="text-gray-400 italic">No education information provided</p>
             )}
           </div>
 
           <div>
-            <h3 className="text-sm font-medium text-[#0d1117] mb-1">Experience</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Experience</h3>
             {profile.experience ? (
-              <p className="text-[#6e7681] whitespace-pre-wrap">{profile.experience}</p>
+              <p className="text-gray-700 whitespace-pre-wrap">{profile.experience}</p>
             ) : (
-              <p className="text-[#6e7681] italic">No experience information provided</p>
+              <p className="text-gray-400 italic">No experience information provided</p>
             )}
           </div>
 
           <div>
-            <h3 className="text-sm font-medium text-[#0d1117] mb-1">Resume</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Phone</h3>
+            {profile.phone ? (
+              <p className="text-gray-700">{profile.phone}</p>
+            ) : (
+              <p className="text-gray-400 italic">No phone number provided</p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Location</h3>
+            {profile.location ? (
+              <p className="text-gray-700">{profile.location}</p>
+            ) : (
+              <p className="text-gray-400 italic">No location provided</p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">LinkedIn</h3>
+            {profile.linkedin ? (
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{profile.linkedin}</a>
+            ) : (
+              <p className="text-gray-400 italic">No LinkedIn provided</p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Portfolio/Website</h3>
+            {profile.website ? (
+              <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{profile.website}</a>
+            ) : (
+              <p className="text-gray-400 italic">No website provided</p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Skills</h3>
+            {profile.skills ? (
+              <p className="text-gray-700">{profile.skills}</p>
+            ) : (
+              <p className="text-gray-400 italic">No skills provided</p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Short Bio</h3>
+            {profile.bio ? (
+              <p className="text-gray-700 whitespace-pre-wrap">{profile.bio}</p>
+            ) : (
+              <p className="text-gray-400 italic">No bio provided</p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Resume</h3>
             {profile.resume ? (
               <a
                 href={profile.resume}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#1f6feb] hover:text-[#1f6feb]/80 flex items-center space-x-2"
+                className="text-blue-600 hover:underline flex items-center space-x-2"
               >
                 <FiFileText className="w-4 h-4" />
                 <span>View Resume</span>
               </a>
             ) : (
-              <p className="text-[#6e7681] italic">No resume uploaded</p>
+              <p className="text-gray-400 italic">No resume uploaded</p>
             )}
           </div>
         </div>

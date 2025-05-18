@@ -92,21 +92,21 @@ export default function JobsList() {
   }
 
   return (
-    <div className="bg-white min-h-screen p-6">
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <h1 className="text-2xl font-bold text-blue-600">Your JOBS</h1>
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+      <div className="w-full space-y-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2">
+          <h1 className="text-3xl font-extrabold text-gray-900">Your Jobs</h1>
           <Link
             href="/vendor/jobs/create"
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <FiPlus className="mr-2" />
+            <FiPlus className="w-5 h-5" />
             Post New Job
           </Link>
         </div>
 
-        <div className="bg-white p-4 rounded-lg text-black shadow-sm">
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow mt-2 mb-8">
+          <div className="flex flex-col sm:flex-row gap-4 mb-8">
             <div className="relative flex-grow">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <FiSearch className="text-gray-400" />
@@ -114,16 +114,16 @@ export default function JobsList() {
               <input
                 type="text"
                 placeholder="Search jobs..."
-                className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="pl-10 pr-4 py-3 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
             <div className="flex items-center">
-              <FiFilter className="mr-2 text-gray-500" />
+              <FiFilter className="mr-2 text-gray-400" />
               <select
-                className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
+                className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -136,18 +136,21 @@ export default function JobsList() {
           </div>
 
           {filteredJobs.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-md">
-              <p className="text-gray-500 mb-4">No jobs found</p>
+            <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-blue-100">
+                <FiPlus className="w-8 h-8 text-blue-600" />
+              </div>
+              <p className="text-lg text-gray-500 mb-4 font-medium">No jobs found</p>
               <Link
                 href="/vendor/jobs/create"
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <FiPlus className="mr-2" />
+                <FiPlus className="w-5 h-5" />
                 Post Your First Job
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {filteredJobs.map((job) => (
                 <JobCard
                   key={job.job_id}

@@ -24,28 +24,32 @@ export function RecentApplications() {
   }, []);
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm">
-      <h2 className="text-lg font-medium mb-4">Recent Applications</h2>
-      <div className="space-y-4">
-        {loading ? (
-          <div>Loading...</div>
-        ) : applications.length === 0 ? (
-          <div className="text-gray-500">No applications found.</div>
-        ) : (
-          applications.slice(0, 5).map((app) => (
-            <div key={app.application_id} className="p-3 border rounded">
-              <div className="font-semibold">
-                {app.users.name} ({app.users.email})
+    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl p-0">
+      <div className="px-6 pt-6 pb-2 border-b border-white/10">
+        <h2 className="text-xl font-bold text-white tracking-wide">Recent Applications</h2>
+      </div>
+      <div className="p-6">
+        <div className="space-y-4">
+          {loading ? (
+            <div className="text-[#b3b6d4]">Loading...</div>
+          ) : applications.length === 0 ? (
+            <div className="text-[#b3b6d4]">No applications found.</div>
+          ) : (
+            applications.slice(0, 5).map((app) => (
+              <div key={app.application_id} className="p-4 bg-white/10 border border-white/10 rounded-xl shadow flex flex-col gap-1">
+                <div className="font-semibold text-white">
+                  {app.users.name} <span className="text-[#b191fa]">({app.users.email})</span>
+                </div>
+                <div className="text-sm text-[#b3b6d4]">
+                  Applied for: <span className="text-white">{app.jobpostings.title}</span>
+                </div>
+                <div className="text-xs text-[#b3b6d4]">
+                  On: {new Date(app.applied_at).toLocaleString()}
+                </div>
               </div>
-              <div className="text-sm text-gray-600">
-                Applied for: {app.jobpostings.title}
-              </div>
-              <div className="text-xs text-gray-400">
-                On: {new Date(app.applied_at).toLocaleString()}
-              </div>
-            </div>
-          ))
-        )}
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

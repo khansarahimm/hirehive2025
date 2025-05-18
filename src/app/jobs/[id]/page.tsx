@@ -47,7 +47,6 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
   const [status, setStatus] = useState<JobStatus>({ hasApplied: false, isSaved: false });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const resolvedParams = use(params);
 
   useEffect(() => {
@@ -87,11 +86,6 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
     }
   }, [resolvedParams.id]);
 
-  const handleApplySuccess = () => {
-    setStatus(prev => ({ ...prev, hasApplied: true }));
-    toast.success('Application submitted successfully!');
-  };
-
   const handleSave = async () => {
     try {
       const response = await fetch(`/api/job-seeker/jobs/${resolvedParams.id}/save`, {
@@ -112,138 +106,106 @@ export default function JobDetailsPage({ params }: { params: Promise<{ id: strin
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-gray-200 rounded w-3/4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-            <div className="h-64 bg-gray-200 rounded"></div>
-          </div>
-        </div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
       </div>
     );
   }
 
   if (error || !job) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <div className="text-center">
-            <h1 className="text-2xl font-semibold text-[#0d1117] mb-4">Error</h1>
-            <p className="text-[#6e7681]">{error || 'Job not found'}</p>
-            <button
-              onClick={() => router.back()}
-              className="mt-4 px-4 py-2 bg-[#1f6feb] text-white rounded-md hover:bg-[#1f6feb]/90"
-            >
-              Go Back
-            </button>
-          </div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error</h1>
+          <p className="text-gray-600">{error || 'Job not found'}</p>
+          <button
+            onClick={() => router.push('/jobs')}
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Jobs
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-4xl mx-auto px-6 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-start justify-between">
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          <div className="flex items-start justify-between mb-6">
             <div>
-              <h1 className="text-3xl font-semibold text-[#0d1117] mb-2">{job.title}</h1>
-              <p className="text-lg text-[#6e7681]">{job.users.vendorprofile.company_name}</p>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">{job.title}</h1>
+              <div className="flex items-center space-x-4 text-gray-600">
+                <span className="flex items-center">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                  {job.users.vendorprofile.company_name}
+                </span>
+                <span className="flex items-center">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {job.location}
+                </span>
+                <span className="flex items-center">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {job.job_type}
+                </span>
+              </div>
             </div>
-            <div className="flex space-x-4">
+            <div className="flex items-center space-x-4">
+              {!status.hasApplied ? (
+                <button
+                  onClick={() => router.push(`/jobs/${job.job_id}/apply`)}
+                  className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium shadow-sm"
+                >
+                  Apply Now
+                </button>
+              ) : (
+                <span className="px-4 py-2 bg-green-100 text-green-800 rounded-lg font-medium">
+                  Applied
+                </span>
+              )}
               <button
                 onClick={handleSave}
-                aria-label="Save job for later"
-                className="px-4 py-2 rounded-md text-sm font-medium flex items-center justify-center border border-gray-300 bg-white"
-              >
-                <FiBookmark className="w-8 h-8 text-red-600" />
-              </button>
-              <button
-                onClick={() => setIsApplyModalOpen(true)}
-                disabled={status.hasApplied || isJobClosed(job)}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                  status.hasApplied
-                    ? 'bg-[#238636] text-white cursor-not-allowed'
-                    : isJobClosed(job)
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-[#1f6feb] text-white hover:bg-[#1f6feb]/90'
+                className={`p-3 rounded-xl border transition-colors ${
+                  status.isSaved
+                    ? 'bg-blue-50 border-blue-200 text-blue-600'
+                    : 'border-gray-200 text-gray-400 hover:border-blue-200 hover:text-blue-600'
                 }`}
               >
-                {status.hasApplied
-                  ? 'Applied ✓'
-                  : isJobClosed(job)
-                  ? 'Job Closed'
-                  : 'Apply Now'}
+                <svg className="w-6 h-6" fill={status.isSaved ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Job Details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="flex items-center text-[#6e7681]">
-            <FiMapPin className="w-5 h-5 mr-2" />
-            <span>{job.location}</span>
+          <div className="prose max-w-none">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">Job Description</h2>
+            <div className="text-gray-700 whitespace-pre-wrap">{job.description}</div>
           </div>
-          <div className="flex items-center text-[#6e7681]">
-            <FiDollarSign className="w-5 h-5 mr-2" />
-            <span>${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}</span>
-          </div>
-          <div className="flex items-center text-[#6e7681]">
-            <FiBriefcase className="w-5 h-5 mr-2" />
-            <span>{job.job_type}</span>
-          </div>
-          <div className="flex items-center text-[#6e7681]">
-            <FiCalendar className="w-5 h-5 mr-2" />
-            <span>Posted {formatDistanceToNow(new Date(job.posted_date))}</span>
-          </div>
-          <div className="flex items-center text-[#6e7681]">
-            <FiClock className="w-5 h-5 mr-2" />
-            <span>Expires {formatDate(job.expiry_date)}</span>
-          </div>
-          {job.jobcategories && (
-            <div className="flex items-center">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#ddf4ff] text-[#0969da]">
-                {job.jobcategories.name}
-              </span>
+
+          {job.requirements && (
+            <div className="prose max-w-none mt-8">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Requirements</h2>
+              <div className="text-gray-700 whitespace-pre-wrap">{job.requirements}</div>
+            </div>
+          )}
+
+          {job.who_should_apply && (
+            <div className="prose max-w-none mt-8">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Who Should Apply</h2>
+              <div className="text-gray-700 whitespace-pre-wrap">{job.who_should_apply}</div>
             </div>
           )}
         </div>
-
-        {/* Description */}
-        <div className="prose max-w-none mb-8">
-          <h2 className="text-xl font-semibold text-[#0d1117] mb-4">Description</h2>
-          <div className="text-[#0d1117] whitespace-pre-wrap">{job.description}</div>
-        </div>
-
-        {/* Requirements */}
-        {job.requirements && (
-          <div className="prose max-w-none mb-8">
-            <h2 className="text-xl font-semibold text-[#0d1117] mb-4">Requirements</h2>
-            <div className="text-[#0d1117] whitespace-pre-wrap">{job.requirements}</div>
-          </div>
-        )}
-
-        {/* Who Should Apply */}
-        {job.who_should_apply && (
-          <div className="prose max-w-none">
-            <h2 className="text-xl font-semibold text-[#0d1117] mb-4">Who Should Apply</h2>
-            <div className="text-[#0d1117] whitespace-pre-wrap">{job.who_should_apply}</div>
-          </div>
-        )}
       </div>
-
-      <ApplyJobModal
-        isOpen={isApplyModalOpen}
-        onClose={() => setIsApplyModalOpen(false)}
-        jobId={job.job_id}
-        jobTitle={job.title}
-        companyName={job.users.vendorprofile.company_name}
-        onSuccess={handleApplySuccess}
-      />
     </div>
   );
 } 

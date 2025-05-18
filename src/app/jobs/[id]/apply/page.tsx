@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 
 export default function JobApplyPage({ params }: { params: { id: string } }) {
   const [name, setName] = useState("");
@@ -13,7 +14,6 @@ export default function JobApplyPage({ params }: { params: { id: string } }) {
   const [success, setSuccess] = useState(false);
   const [job, setJob] = useState<any>(null);
   const [jobLoading, setJobLoading] = useState(true);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -25,15 +25,20 @@ export default function JobApplyPage({ params }: { params: { id: string } }) {
         if (res.ok) {
           const data = await res.json();
           setJob(data);
+        } else {
+          throw new Error('Failed to fetch job details');
         }
-      } catch {}
+      } catch (error) {
+        toast.error('Failed to load job details');
+        router.push('/jobs');
+      }
       setJobLoading(false);
     };
     fetchJob();
-  }, [params.id]);
+  }, [params.id, router]);
 
   useEffect(() => {
-    // Optionally fetch user info to prefill name/email
+    // Fetch user info to prefill name/email
     const fetchProfile = async () => {
       try {
         const res = await fetch("/api/job-seeker/profile", { credentials: "include" });
@@ -42,114 +47,216 @@ export default function JobApplyPage({ params }: { params: { id: string } }) {
           setName(data.users?.name || "");
           setEmail(data.users?.email || "");
         }
-      } catch {}
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+      }
     };
     fetchProfile();
   }, []);
+
+  const validateForm = () => {
+    if (!name.trim()) {
+      toast.error('Please enter your full name');
+      return false;
+    }
+    if (!email.trim()) {
+      toast.error('Please enter your email');
+      return false;
+    }
+    if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+      toast.error('Please enter a valid email address');
+      return false;
+    }
+    if (!resume) {
+      toast.error('Please upload your resume');
+      return false;
+    }
+    if (resume.type !== 'application/pdf') {
+      toast.error('Please upload a PDF file');
+      return false;
+    }
+    if (resume.size > 5 * 1024 * 1024) { // 5MB limit
+      toast.error('File size should be less than 5MB');
+      return false;
+    }
+    return true;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
-    if (!name || !email) {
-      setError("Name and email are required.");
+
+    if (!validateForm()) {
       return;
     }
+
     setLoading(true);
     try {
       const formData = new FormData();
-      formData.append("name", name);
-      formData.append("email", email);
-      if (resume) formData.append("resume", resume);
-      formData.append("coverLetter", coverLetter);
-      const res = await fetch(`/api/job-seeker/jobs/${params.id}/apply`, {
-        method: "POST",
+      formData.append('jobId', params.id);
+      formData.append('fullName', name);
+      formData.append('email', email);
+      formData.append('coverLetter', coverLetter);
+      if (resume) {
+        formData.append('resume', resume);
+      }
+
+      const res = await fetch('/api/applications', {
+        method: 'POST',
         body: formData,
-        credentials: "include",
+        credentials: 'include',
       });
+
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.message || "Failed to apply");
+        throw new Error(data.message || 'Failed to submit application');
       }
+
       setSuccess(true);
-      setTimeout(() => router.push("/dashboard/applications"), 1500);
+      toast.success('Application submitted successfully!');
+      setTimeout(() => router.push('/dashboard/applications'), 1500);
     } catch (err: any) {
-      setError(err.message || "Failed to apply");
+      setError(err.message || 'Failed to submit application');
+      toast.error(err.message || 'Failed to submit application');
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="w-full max-w-lg bg-white rounded-lg shadow p-8">
-        {jobLoading ? (
-          <div className="mb-6 text-center text-gray-500">Loading job details...</div>
-        ) : job ? (
-          <div className="mb-6 p-4 rounded bg-gray-50 border border-gray-200">
-            <h2 className="text-xl font-bold mb-1">{job.title}</h2>
-            <div className="text-gray-700 mb-1">{job.users?.vendorprofile?.company_name}</div>
-            <div className="text-gray-500 text-sm mb-1">{job.location} | {job.job_type}</div>
-            <div className="text-gray-500 text-sm">
-              ${job.salary_min?.toLocaleString?.() ?? job.salary_min} - ${job.salary_max?.toLocaleString?.() ?? job.salary_max}
-            </div>
-          </div>
-        ) : (
-          <div className="mb-6 text-center text-red-500">Job not found.</div>
-        )}
-        <h1 className="text-2xl font-bold mb-6 text-center">Apply for this Job</h1>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium mb-1">Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Resume (PDF, max 5MB)</label>
-            <input
-              type="file"
-              accept=".pdf"
-              ref={fileInputRef}
-              onChange={e => setResume(e.target.files?.[0] || null)}
-              className="w-full"
-            />
-            {resume && <p className="text-xs text-green-700 mt-1">{resume.name}</p>}
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Cover Letter / Message</label>
-            <textarea
-              value={coverLetter}
-              onChange={e => setCoverLetter(e.target.value)}
-              rows={5}
-              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="Write a brief message or cover letter..."
-            />
-          </div>
-          {error && <div className="text-red-600 text-sm">{error}</div>}
-          {success && <div className="text-green-600 text-sm">Application submitted!</div>}
+  if (jobLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (!job) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Job Not Found</h1>
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-black text-white font-semibold rounded-md hover:bg-gray-900 transition disabled:opacity-50"
+            onClick={() => router.push('/jobs')}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            {loading ? "Submitting..." : "Submit Application"}
+            Back to Jobs
           </button>
-        </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          {job && (
+            <div className="mb-8 p-5 rounded-xl bg-gray-50 border border-gray-100">
+              <h2 className="text-2xl font-bold text-gray-900 mb-1">{job.title}</h2>
+              <div className="text-gray-600 font-medium mb-1">{job.users?.vendorprofile?.company_name}</div>
+              <div className="text-blue-600 text-sm font-medium">
+                {job.location} | {job.job_type}
+              </div>
+            </div>
+          )}
+
+          <h1 className="text-2xl font-bold text-gray-900 mb-8">Apply for this Position</h1>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                Full Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                placeholder="Your full name"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                Email <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                placeholder="you@email.com"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="resume" className="block text-sm font-medium text-gray-700 mb-2">
+                Resume (PDF) <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="file"
+                id="resume"
+                accept=".pdf"
+                onChange={(e) => setResume(e.target.files?.[0] || null)}
+                required
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 file:bg-blue-50 file:text-blue-700 file:font-medium file:rounded-lg file:px-4 file:py-2 file:border-0 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+              />
+              {resume && (
+                <p className="mt-2 text-sm text-blue-600 font-medium">Selected file: {resume.name}</p>
+              )}
+              <p className="mt-1 text-xs text-gray-500">PDF only, max 5MB</p>
+            </div>
+
+            <div>
+              <label htmlFor="coverLetter" className="block text-sm font-medium text-gray-700 mb-2">
+                Cover Letter
+              </label>
+              <textarea
+                id="coverLetter"
+                value={coverLetter}
+                onChange={(e) => setCoverLetter(e.target.value)}
+                rows={4}
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+                placeholder="Write a brief cover letter (optional)"
+              />
+            </div>
+
+            {error && (
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+                {error}
+              </div>
+            )}
+
+            {success && (
+              <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-green-600 text-sm">
+                Application submitted successfully! Redirecting...
+              </div>
+            )}
+
+            <div className="flex justify-end space-x-4 pt-4">
+              <button
+                type="button"
+                onClick={() => router.back()}
+                className="px-6 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 transition focus:outline-none focus:ring-2 focus:ring-blue-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className={`px-8 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-200 ${loading ? 'opacity-60 cursor-not-allowed' : ''}`}
+              >
+                {loading ? 'Submitting...' : 'Submit Application'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

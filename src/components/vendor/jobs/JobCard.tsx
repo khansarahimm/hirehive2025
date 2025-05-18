@@ -38,85 +38,88 @@ export default function JobCard({ job, onDelete }: JobCardProps) {
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
-      <div className="p-5">
-        <div className="flex flex-col sm:flex-row justify-between">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              {job.title}
-            </h3>
-            <div className="flex flex-wrap gap-2 mb-3">
-              {job.jobcategories && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                  {job.jobcategories.name}
-                </span>
-              )}
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(
-                  job.status as JobStatus
-                )}`}
-              >
-                {job.status}
-              </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                {getJobTypeLabel(job.job_type)}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-start gap-2 mt-2 sm:mt-0">
-            <Link
-              href={`/vendor/jobs/${job.job_id}`}
-              className="inline-flex items-center p-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              <FiEye size={16} />
-            </Link>
-            <Link
-              href={`/vendor/jobs/edit/${job.job_id}`}
-              className="inline-flex items-center p-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              <FiEdit2 size={16} />
-            </Link>
-            <button
-              onClick={() => setIsDeleteModalOpen(true)}
-              className="inline-flex items-center p-2 border border-gray-300 rounded-md text-sm font-medium text-red-600 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-            >
-              <FiTrash2 size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          <div className="flex items-center text-sm text-gray-500">
-            <FiMapPin className="mr-1.5 text-gray-400 flex-shrink-0" />
-            <span>{job.location || "Location not specified"}</span>
-          </div>
-          <div className="flex items-center text-sm text-gray-500">
-            <FiDollarSign className="mr-1.5 text-gray-400 flex-shrink-0" />
-            <span>
-              {job.salary_min && job.salary_max
-                ? `${formatCurrency(job.salary_min)} - ${formatCurrency(
-                    job.salary_max
-                  )}`
-                : "Salary not specified"}
-            </span>
-          </div>
-          <div className="flex items-center text-sm text-gray-500">
-            <FiCalendar className="mr-1.5 text-gray-400 flex-shrink-0" />
-            <span>Posted: {formatDate(job.posted_date)}</span>
-          </div>
-          <div className="flex items-center text-sm text-gray-500">
-            <FiUsers className="mr-1.5 text-gray-400 flex-shrink-0" />
-            <span>{job._count?.jobapplications || 0} Applications</span>
-          </div>
-        </div>
-
-        {job.expiry_date && (
-          <div className="mt-4 flex items-center text-sm text-gray-500">
-            <FiClock className="mr-1.5 text-gray-400 flex-shrink-0" />
-            <span>Expires: {formatDate(job.expiry_date)}</span>
-          </div>
-        )}
+    <div className="relative bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:bg-blue-50/30 transition-all group flex flex-col min-h-[220px]">
+      {/* Action buttons at top right */}
+      <div className="absolute top-4 right-4 flex gap-2 z-10">
+        <Link
+          href={`/vendor/jobs/${job.job_id}`}
+          className="inline-flex items-center justify-center p-2 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 transition-colors"
+          title="View Job"
+        >
+          <FiEye size={18} />
+        </Link>
+        <Link
+          href={`/vendor/jobs/edit/${job.job_id}`}
+          className="inline-flex items-center justify-center p-2 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+          title="Edit Job"
+        >
+          <FiEdit2 size={18} />
+        </Link>
+        <button
+          onClick={() => setIsDeleteModalOpen(true)}
+          className="inline-flex items-center justify-center p-2 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+          title="Delete Job"
+        >
+          <FiTrash2 size={18} />
+        </button>
       </div>
+
+      {/* Card header */}
+      <div className="mb-2 pr-24">
+        <h3 className="text-xl font-bold text-gray-900 mb-1 truncate">
+          {job.title}
+        </h3>
+        <div className="flex flex-wrap gap-2 items-center">
+          {job.jobcategories && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              {job.jobcategories.name}
+            </span>
+          )}
+          <span
+            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${job.status === 'active' ? 'bg-green-100 text-green-800' : job.status === 'expired' ? 'bg-yellow-100 text-yellow-800' : job.status === 'closed' ? 'bg-gray-100 text-gray-800' : 'bg-blue-100 text-blue-800'}`}
+          >
+            {job.status ? job.status.charAt(0).toUpperCase() + job.status.slice(1) : ''}
+          </span>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+            {getJobTypeLabel(job.job_type)}
+          </span>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-gray-100 my-3" />
+
+      {/* Details grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-700 flex-1">
+        <div className="flex items-center gap-2">
+          <FiMapPin className="text-blue-600" />
+          <span>{job.location || "Location not specified"}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <FiDollarSign className="text-blue-600" />
+          <span>
+            {job.salary_min && job.salary_max
+              ? `${formatCurrency(job.salary_min)} - ${formatCurrency(job.salary_max)}`
+              : "Salary not specified"}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <FiCalendar className="text-blue-600" />
+          <span>Posted: {formatDate(job.posted_date)}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <FiUsers className="text-blue-600" />
+          <span>{job._count?.jobapplications || 0} Applications</span>
+        </div>
+      </div>
+
+      {/* Expiry date as footer */}
+      {job.expiry_date && (
+        <div className="mt-4 flex items-center text-xs text-gray-500 absolute bottom-4 right-6">
+          <FiClock className="mr-1 text-blue-500" />
+          <span>Expires: {formatDate(job.expiry_date)}</span>
+        </div>
+      )}
 
       <DeleteJobModal
         isOpen={isDeleteModalOpen}

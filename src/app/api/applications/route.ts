@@ -3,6 +3,7 @@ import { AuthService } from '@/lib/services/auth.service';
 import { prisma } from '@/lib/prisma';
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
+import { mkdir } from 'fs/promises';
 
 export async function POST(request: NextRequest) {
   try {
@@ -39,7 +40,6 @@ export async function POST(request: NextRequest) {
     const fullName = formData.get('fullName');
     const email = formData.get('email');
     const coverLetter = formData.get('coverLetter');
-    const linkedinUrl = formData.get('linkedinUrl');
     const resume = formData.get('resume') as File;
 
     if (!jobId || !fullName || !email || !resume) {
@@ -56,17 +56,6 @@ export async function POST(request: NextRequest) {
         { success: false, message: 'Invalid email format' },
         { status: 400 }
       );
-    }
-
-    // Validate LinkedIn URL if provided
-    if (linkedinUrl) {
-      const linkedinRegex = /^https?:\/\/(www\.)?linkedin\.com\/in\/[\w-]+\/?$/;
-      if (!linkedinRegex.test(linkedinUrl as string)) {
-        return NextResponse.json(
-          { success: false, message: 'Invalid LinkedIn profile URL' },
-          { status: 400 }
-        );
-      }
     }
 
     // Check if job exists and is active
@@ -117,12 +106,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Create uploads directory if it doesn't exist
+    const uploadDir = join(process.cwd(), 'public', 'uploads', 'resumes');
+    try {
+      await mkdir(uploadDir, { recursive: true });
+    } catch (error) {
+      console.error('Error creating upload directory:', error);
+    }
+
     // Save the resume file
     const bytes = await resume.arrayBuffer();
     const buffer = Buffer.from(bytes);
     const fileName = `${Date.now()}-${resume.name}`;
-    const uploadDir = join(process.cwd(), 'public', 'uploads', 'resumes');
-    await writeFile(join(uploadDir, fileName), buffer);
+    const filePath = join(uploadDir, fileName);
+    await writeFile(filePath, buffer);
 
     // Create the application
     const application = await prisma.jobapplications.create({
@@ -131,12 +128,16 @@ export async function POST(request: NextRequest) {
         job_seeker_id: userData.userId,
         resume_path: `/uploads/resumes/${fileName}`,
         cover_letter: coverLetter as string || null,
-        linkedin_url: linkedinUrl as string || null,
         status: 'pending',
+        application_date: new Date(),
       },
     });
 
-    return NextResponse.json(application, { status: 201 });
+    return NextResponse.json({
+      success: true,
+      message: 'Application submitted successfully',
+      data: application
+    }, { status: 201 });
   } catch (error) {
     console.error('Error submitting application:', error);
     return NextResponse.json(
