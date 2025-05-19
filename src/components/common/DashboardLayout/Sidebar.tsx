@@ -59,11 +59,11 @@ export function Sidebar({ userRole, isOpen = false, onClose }: SidebarProps) {
 
       <aside
         className={`
-          fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-gray-200 flex flex-col
+          fixed left-0 z-50 bg-white border-r border-gray-200 flex flex-col
           transform transition-all duration-300 ease-in-out
-          w-[280px] sm:w-64 lg:w-72 xl:w-80
-          sm:translate-x-0 sm:static sm:inset-auto
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          w-[280px] max-w-[80vw] sm:w-64
+          sm:top-16 sm:h-[calc(100vh-64px)]
+          ${isOpen ? "translate-x-0" : "-translate-x-full"} sm:translate-x-0
         `}
         aria-label="Sidebar Navigation"
       >

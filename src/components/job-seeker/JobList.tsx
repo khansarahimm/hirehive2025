@@ -34,11 +34,11 @@ export function JobList({ jobs, isLoading, error }: JobListProps) {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-white border border-[#d0d7de] rounded-lg p-6 animate-pulse"
+            className="bg-white border border-gray-100 rounded-2xl p-6 shadow-md animate-pulse"
           >
-            <div className="h-6 bg-[#d0d7de] rounded w-3/4 mb-4"></div>
-            <div className="h-4 bg-[#d0d7de] rounded w-1/2 mb-2"></div>
-            <div className="h-4 bg-[#d0d7de] rounded w-1/4"></div>
+            <div className="h-6 bg-gray-100 rounded w-3/4 mb-4"></div>
+            <div className="h-4 bg-gray-100 rounded w-1/2 mb-2"></div>
+            <div className="h-4 bg-gray-100 rounded w-1/4"></div>
           </div>
         ))}
       </div>
@@ -47,8 +47,8 @@ export function JobList({ jobs, isLoading, error }: JobListProps) {
 
   if (error) {
     return (
-      <div className="bg-white border border-[#d0d7de] rounded-lg p-6 text-center">
-        <p className="text-[#6e7681]">
+      <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-md text-center">
+        <p className="text-gray-500">
           Error loading jobs. Please try again later.
         </p>
       </div>
@@ -57,8 +57,8 @@ export function JobList({ jobs, isLoading, error }: JobListProps) {
 
   if (jobs.length === 0) {
     return (
-      <div className="bg-white border border-[#d0d7de] rounded-lg p-6 text-center">
-        <p className="text-[#6e7681]">No jobs found.</p>
+      <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-md text-center">
+        <p className="text-gray-500">No jobs found.</p>
       </div>
     );
   }

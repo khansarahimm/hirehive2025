@@ -1,49 +1,77 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { formatDistanceToNow, formatDate } from '@/utils/dateUtils';
-import { FiMapPin, FiDollarSign, FiCalendar, FiClock, FiBriefcase, FiEye, FiEyeOff, FiArrowLeft, FiCheckCircle } from 'react-icons/fi';
-import { toast } from 'react-hot-toast';
+import { use } from 'react';
+import { DashboardLayout } from '@/components/common/DashboardLayout/DashboardLayout';
+import { FiArrowLeft, FiMapPin, FiDollarSign, FiBriefcase, FiCalendar, FiFileText, FiLinkedin, FiUser, FiMail, FiEye, FiEyeOff } from 'react-icons/fi';
+import Link from 'next/link';
+import { ErrorBoundary } from 'react-error-boundary';
+import { formatDistanceToNow } from '@/utils/dateUtils';
 
 interface Application {
   application_id: number;
-  status: string;
-  application_date: Date;
-  viewed_by_recruiter: boolean;
-  viewed_at: Date | null;
-  resume_path: string;
+  job_id: number;
+  job_seeker_id: number;
+  application_date: string;
+  status: 'pending' | 'accepted' | 'rejected';
   cover_letter: string | null;
+  linkedin_url: string | null;
+  resume_path: string | null;
+  viewed_by_recruiter: boolean;
+  viewed_at: string | null;
+  users: {
+    name: string;
+    email: string;
+  };
   jobpostings: {
-    job_id: number;
     title: string;
     description: string;
     requirements: string | null;
     location: string;
-    job_type: string;
     salary_min: number;
     salary_max: number;
-    posted_date: Date;
-    expiry_date: Date;
+    job_type: string;
     users: {
       vendorprofile: {
         company_name: string;
-        logo: string | null;
       };
     };
   };
 }
 
-export default function ApplicationDetailsPage({ params }: { params: { id: string } }) {
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
+  return (
+    <DashboardLayout>
+      <div className="w-full px-4 sm:px-8 py-8">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Error</h2>
+          <p className="text-gray-600 mb-4">{error.message}</p>
+          <Link
+            href="/dashboard/applications"
+            className="inline-flex items-center text-blue-600 hover:text-blue-800"
+          >
+            <FiArrowLeft className="mr-2" />
+            Back to Applications
+          </Link>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function ApplicationContent({ id }: { id: string }) {
   const [application, setApplication] = useState<Application | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+  const [isResumePreviewOpen, setIsResumePreviewOpen] = useState(false);
 
   useEffect(() => {
     const fetchApplication = async () => {
       try {
-        const response = await fetch(`/api/job-seeker/applications/${params.id}`, {
+        const response = await fetch(`/api/job-seeker/applications/${id}`, {
           credentials: 'include',
         });
         if (!response.ok) {
@@ -52,202 +80,253 @@ export default function ApplicationDetailsPage({ params }: { params: { id: strin
         const data = await response.json();
         setApplication(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-        toast.error('Failed to load application details');
+        throw err;
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchApplication();
-  }, [params.id]);
+  }, [id]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
-      </div>
+      <DashboardLayout>
+        <div className="w-full px-4 sm:px-8 py-8">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-100 rounded w-1/4"></div>
+            <div className="h-4 bg-gray-100 rounded w-3/4"></div>
+            <div className="h-4 bg-gray-100 rounded w-1/2"></div>
+          </div>
+        </div>
+      </DashboardLayout>
     );
   }
 
-  if (error || !application) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error</h1>
-          <p className="text-gray-600">{error || 'Application not found'}</p>
-          <button
-            onClick={() => router.push('/dashboard/applications')}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Back to Applications
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (!application) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Back Button */}
-        <button
-          onClick={() => router.back()}
-          className="flex items-center text-gray-600 hover:text-gray-900 mb-6 group"
-        >
-          <FiArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
-          Back to Applications
-        </button>
+    <DashboardLayout>
+      <div className="w-full px-4 sm:px-8 py-8">
+        <div className="mb-8">
+          <Link
+            href="/dashboard/applications"
+            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4"
+          >
+            <FiArrowLeft className="mr-2" />
+            Back to Applications
+          </Link>
+          <h1 className="text-2xl font-bold text-gray-900">Application Details</h1>
+        </div>
 
-        {/* Responsive grid for cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Job Details Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 w-full">
-            <div className="flex items-start justify-between mb-6">
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Job Details</h2>
+            <div className="space-y-4">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">{application.jobpostings.title}</h1>
-                <div className="flex items-center space-x-4 text-gray-600">
-                  <span className="flex items-center">
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                    {application.jobpostings.users.vendorprofile.company_name}
-                  </span>
-                  <span className="flex items-center">
-                    <FiMapPin className="w-5 h-5 mr-2" />
-                    {application.jobpostings.location}
-                  </span>
-                  <span className="flex items-center">
-                    <FiBriefcase className="w-5 h-5 mr-2" />
-                    {application.jobpostings.job_type}
-                  </span>
+                <h3 className="text-lg font-semibold text-gray-900">{application.jobpostings.title}</h3>
+                <p className="text-gray-600">{application.jobpostings.users.vendorprofile.company_name}</p>
+              </div>
+              <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                <div className="flex items-center">
+                  <FiMapPin className="w-4 h-4 mr-1.5" />
+                  <span>{application.jobpostings.location}</span>
+                </div>
+                <div className="flex items-center">
+                  <FiDollarSign className="w-4 h-4 mr-1.5" />
+                  <span>${application.jobpostings.salary_min.toLocaleString()} - ${application.jobpostings.salary_max.toLocaleString()}</span>
+                </div>
+                <div className="flex items-center">
+                  <FiBriefcase className="w-4 h-4 mr-1.5" />
+                  <span>{application.jobpostings.job_type}</span>
+                </div>
+                <div className="flex items-center">
+                  <FiCalendar className="w-4 h-4 mr-1.5" />
+                  <span>Applied {formatDistanceToNow(new Date(application.application_date))} ago</span>
                 </div>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 mb-6">
-              <div className="flex items-center gap-2 text-gray-600">
-                <FiDollarSign className="w-5 h-5 text-blue-600" />
-                <span>${application.jobpostings.salary_min.toLocaleString()} - ${application.jobpostings.salary_max.toLocaleString()}</span>
+              <div className="mt-6">
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">Job Description</h4>
+                <p className="text-gray-700 whitespace-pre-wrap">{application.jobpostings.description}</p>
               </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <FiCalendar className="w-5 h-5 text-blue-600" />
-                <span>Applied {formatDistanceToNow(new Date(application.application_date))} ago</span>
-              </div>
+              {application.jobpostings.requirements && (
+                <div className="mt-4">
+                  <h4 className="text-sm font-semibold text-gray-900 mb-2">Requirements</h4>
+                  <p className="text-gray-700 whitespace-pre-wrap">{application.jobpostings.requirements}</p>
+                </div>
+              )}
             </div>
-
-            <div className="prose max-w-none">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Job Description</h2>
-              <div className="text-gray-700 whitespace-pre-wrap">{application.jobpostings.description}</div>
-            </div>
-
-            {application.jobpostings.requirements && (
-              <div className="prose max-w-none mt-8">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Requirements</h2>
-                <div className="text-gray-700 whitespace-pre-wrap">{application.jobpostings.requirements}</div>
-              </div>
-            )}
           </div>
 
           {/* Application Details Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col h-full w-full">
-            <div className="flex items-center gap-4 mb-6">
-              <span className={`px-4 py-2 rounded-lg font-medium ${
-                application.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                application.status === 'accepted' ? 'bg-green-100 text-green-800' :
-                application.status === 'rejected' ? 'bg-red-100 text-red-800' :
-                'bg-gray-100 text-gray-800'
-              }`}>
-                {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
-              </span>
-              <div className="flex items-center gap-2 text-sm">
-                {application.viewed_by_recruiter ? (
-                  <>
-                    <FiEye className="w-5 h-5 text-green-500" />
-                    <span className="text-green-700 font-medium">Viewed</span>
-                    <span className="text-gray-500">
-                      {application.viewed_at ? formatDistanceToNow(new Date(application.viewed_at)) : ''} ago
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <FiEyeOff className="w-5 h-5 text-gray-400" />
-                    <span className="text-gray-500">Not viewed yet</span>
-                  </>
-                )}
-              </div>
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Your Application</h2>
-            <div className="space-y-6 flex-1">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Resume</h3>
-                <a
-                  href={application.resume_path}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
-                >
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  View Resume
-                </a>
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Your Application</h2>
+            <div className="space-y-6">
+              {/* Status */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-1">Application Status</h3>
+                  <span className={`inline-flex px-3 py-1 text-sm rounded-full font-semibold shadow-sm ${
+                    application.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                    application.status === 'accepted' ? 'bg-green-100 text-green-800' :
+                    application.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                    'bg-gray-100 text-gray-800'
+                  }`}>
+                    {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  {application.viewed_by_recruiter ? (
+                    <>
+                      <FiEye className="w-5 h-5 text-green-500" />
+                      <span className="text-green-700 font-medium">Viewed</span>
+                      <span className="text-gray-500">
+                        {application.viewed_at ? formatDistanceToNow(new Date(application.viewed_at)) : ''} ago
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <FiEyeOff className="w-5 h-5 text-gray-400" />
+                      <span className="text-gray-500">Not viewed yet</span>
+                    </>
+                  )}
+                </div>
               </div>
 
+              {/* Personal Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex items-center">
+                  <FiUser className="w-4 h-4 mr-2 text-gray-400" />
+                  <div>
+                    <dt className="text-xs text-gray-500">Full Name</dt>
+                    <dd className="text-sm text-gray-900">{application.users?.name || <span className="italic text-gray-400">Unknown</span>}</dd>
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  <FiMail className="w-4 h-4 mr-2 text-gray-400" />
+                  <div>
+                    <dt className="text-xs text-gray-500">Email</dt>
+                    <dd className="text-sm text-gray-900">{application.users?.email || <span className="italic text-gray-400">Unknown</span>}</dd>
+                  </div>
+                </div>
+                {application.linkedin_url && (
+                  <div className="flex items-center">
+                    <FiLinkedin className="w-4 h-4 mr-2 text-gray-400" />
+                    <div>
+                      <dt className="text-xs text-gray-500">LinkedIn</dt>
+                      <dd className="text-sm">
+                        <a 
+                          href={application.linkedin_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-800"
+                        >
+                          {application.linkedin_url}
+                        </a>
+                      </dd>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Resume */}
+              {application.resume_path && (
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Resume</h3>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setIsResumePreviewOpen(true)}
+                      className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                    >
+                      <FiFileText className="w-4 h-4" />
+                      <span>Preview Resume</span>
+                    </button>
+                    <span className="text-gray-400">|</span>
+                    <a 
+                      href={`/api/resume/${application.resume_path}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                    >
+                      <FiFileText className="w-4 h-4" />
+                      <span>Download</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {/* Cover Letter */}
               {application.cover_letter && (
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Cover Letter</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Cover Letter</h3>
                   <div className="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-wrap">
                     {application.cover_letter}
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
 
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Application Timeline</h3>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                      <FiCalendar className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-900">Application Submitted</div>
-                      <div className="text-sm text-gray-500">{formatDate(application.application_date)}</div>
-                    </div>
-                  </div>
-                  {application.viewed_at && (
-                    <div className="flex items-start gap-4">
-                      <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                        <FiEye className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="font-medium text-gray-900">Application Viewed</div>
-                        <div className="text-sm text-gray-500">{formatDate(application.viewed_at)}</div>
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex items-start gap-4">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      application.status === 'pending' ? 'bg-yellow-100 text-yellow-600' :
-                      application.status === 'accepted' ? 'bg-green-100 text-green-600' :
-                      application.status === 'rejected' ? 'bg-red-100 text-red-600' :
-                      'bg-gray-100 text-gray-600'
-                    }`}>
-                      <FiCheckCircle className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-900">Status Updated</div>
-                      <div className="text-sm text-gray-500">
-                        {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
-                      </div>
-                    </div>
-                  </div>
+        {/* Resume Preview Modal */}
+        {isResumePreviewOpen && application.resume_path && (
+          <div className="fixed inset-0 z-50 overflow-y-auto">
+            <div className="fixed inset-0 bg-black bg-opacity-25" onClick={() => setIsResumePreviewOpen(false)} />
+            <div className="flex min-h-full items-center justify-center p-4">
+              <div className="w-full max-w-4xl bg-white rounded-2xl p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
+                    <FiFileText className="w-5 h-5 text-blue-600" />
+                    Resume Preview
+                  </h3>
+                  <button
+                    type="button"
+                    className="text-gray-400 hover:text-gray-500"
+                    onClick={() => setIsResumePreviewOpen(false)}
+                  >
+                    <FiArrowLeft className="w-6 h-6" />
+                  </button>
+                </div>
+                <div className="mt-2">
+                  <iframe
+                    src={`/api/resume/${application.resume_path}`}
+                    className="w-full h-[80vh] rounded-lg border border-gray-200"
+                    title="Resume Preview"
+                  />
+                </div>
+                <div className="mt-4 flex justify-end gap-2">
+                  <a
+                    href={`/api/resume/${application.resume_path}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                  >
+                    Download Resume
+                  </a>
+                  <button
+                    type="button"
+                    className="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                    onClick={() => setIsResumePreviewOpen(false)}
+                  >
+                    Close
+                  </button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
-    </div>
+    </DashboardLayout>
+  );
+}
+
+export default function ApplicationDetailsPage({ params }: PageProps) {
+  const resolvedParams = use(params);
+  
+  return (
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
+      <ApplicationContent id={resolvedParams.id} />
+    </ErrorBoundary>
   );
 } 

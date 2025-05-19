@@ -1,11 +1,12 @@
 'use client';
 
 import { JobSeekerProfile } from '@/components/job-seeker/dashboard/JobSeekerProfile';
+import { DashboardLayout } from '@/components/common/DashboardLayout/DashboardLayout';
 
 export default function ProfilePage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-3xl mx-auto px-6 py-8">
+    <DashboardLayout>
+      <div className="w-full px-4 sm:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
           <p className="mt-2 text-sm text-gray-600">
@@ -14,6 +15,6 @@ export default function ProfilePage() {
         </div>
         <JobSeekerProfile />
       </div>
-    </div>
+    </DashboardLayout>
   );
 } 

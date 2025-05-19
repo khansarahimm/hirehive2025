@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatDistanceToNow, formatDate } from '@/utils/dateUtils';
 import { FiMapPin, FiDollarSign, FiBriefcase, FiTrash2, FiClock } from 'react-icons/fi';
+import { DashboardLayout } from '@/components/common/DashboardLayout/DashboardLayout';
+import { JobCard } from '@/components/job-seeker/JobCard';
 
 interface SavedJob {
   saved_job_id: number;
@@ -23,8 +25,10 @@ interface SavedJob {
     users: {
       vendorprofile: {
         company_name: string;
+        logo: string | null;
       };
     };
+    status?: string;
   };
 }
 
@@ -71,118 +75,65 @@ export default function SavedJobsPage() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">Saved Jobs</h1>
-          <div className="animate-pulse space-y-4">
-            <div className="h-24 bg-gray-100 rounded"></div>
-            <div className="h-24 bg-gray-100 rounded"></div>
-            <div className="h-24 bg-gray-100 rounded"></div>
+  return (
+    <DashboardLayout>
+      <div className="w-full py-8 px-0">
+        <div className="mb-8 px-6">
+          <h1 className="text-2xl font-bold text-gray-900">Saved Jobs</h1>
+          <p className="mt-2 text-sm text-gray-600">
+            Your saved job listings
+          </p>
+        </div>
+
+        {isLoading ? (
+          <div className="space-y-4 px-6">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="h-32 bg-gray-100 rounded-2xl border border-gray-100" />
+              </div>
+            ))}
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">Saved Jobs</h1>
-          <p className="text-gray-600">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (savedJobs.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">Saved Jobs</h1>
-          <div className="text-center py-12">
-            <p className="text-gray-600 mb-4">You haven't saved any jobs yet</p>
-            <Link
-              href="/jobs"
-              className="inline-block px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-md"
+        ) : error ? (
+          <div className="text-center py-12 px-6">
+            <p className="text-red-600">{error}</p>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200"
             >
-              Browse Jobs
+              Try again
+            </button>
+          </div>
+        ) : savedJobs.length === 0 ? (
+          <div className="text-center py-12 px-6">
+            <p className="text-gray-400">You haven't saved any jobs yet</p>
+            <Link 
+              href="/jobs" 
+              className="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200"
+            >
+              Browse available jobs →
             </Link>
           </div>
-        </div>
+        ) : (
+          <div className="space-y-4 px-6">
+            {savedJobs.map((savedJob) => {
+              const job = {
+                ...savedJob.jobpostings,
+                status: savedJob.jobpostings.status || 'active',
+                jobcategories: savedJob.jobpostings.jobcategories || null,
+                users: {
+                  vendorprofile: {
+                    company_name: savedJob.jobpostings.users.vendorprofile.company_name,
+                    logo: savedJob.jobpostings.users.vendorprofile.logo || null,
+                  },
+                },
+                posted_date: savedJob.jobpostings.posted_date ? new Date(savedJob.jobpostings.posted_date) : new Date(savedJob.saved_date),
+                expiry_date: savedJob.jobpostings.expiry_date ? new Date(savedJob.jobpostings.expiry_date) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+              };
+              return <JobCard key={savedJob.saved_job_id} job={job} />;
+            })}
+          </div>
+        )}
       </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-6 py-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Saved Jobs</h1>
-        <div className="space-y-4">
-          {savedJobs.map((savedJob) => (
-            <div
-              key={savedJob.saved_job_id}
-              className="bg-white border border-gray-100 rounded-2xl p-4 shadow hover:shadow-lg transition-all"
-            >
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <Link
-                    href={`/jobs/${savedJob.jobpostings.job_id}`}
-                    className="block"
-                  >
-                    <h2 className="text-lg font-semibold text-gray-900 mb-1">
-                      {savedJob.jobpostings.title}
-                    </h2>
-                    <p className="text-sm text-gray-600 mb-2">
-                      {savedJob.jobpostings.users.vendorprofile.company_name}
-                    </p>
-                  </Link>
-                  <div className="flex flex-wrap gap-4 mt-2 text-sm text-gray-600">
-                    <div className="flex items-center">
-                      <FiMapPin className="w-4 h-4 mr-1 text-blue-600" />
-                      <span>{savedJob.jobpostings.location}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <FiDollarSign className="w-4 h-4 mr-1 text-blue-500" />
-                      <span>
-                        ${savedJob.jobpostings.salary_min.toLocaleString()} - $
-                        {savedJob.jobpostings.salary_max.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex items-center">
-                      <FiBriefcase className="w-4 h-4 mr-1 text-blue-600" />
-                      <span>{savedJob.jobpostings.job_type}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <FiClock className="w-4 h-4 mr-1 text-gray-400" />
-                      <span>Expires {formatDate(savedJob.jobpostings.expiry_date)}</span>
-                    </div>
-                  </div>
-                  <div className="mt-2 text-xs text-gray-400">
-                    Saved {formatDistanceToNow(new Date(savedJob.saved_date))} ago
-                  </div>
-                </div>
-                <div className="flex items-start space-x-2">
-                  {savedJob.jobpostings.jobcategories && (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
-                      {savedJob.jobpostings.jobcategories.name}
-                    </span>
-                  )}
-                  <button
-                    onClick={() => handleUnsave(savedJob.jobpostings.job_id)}
-                    className="p-2 text-gray-400 hover:text-red-500 transition-colors"
-                    title="Remove from saved jobs"
-                  >
-                    <FiTrash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    </DashboardLayout>
   );
 }

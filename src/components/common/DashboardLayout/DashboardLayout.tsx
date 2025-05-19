@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar";
 import { useState } from "react";
 import { FiMenu } from "react-icons/fi";
 import { VendorNavbar } from "../../../components/vendor/navbar/VendorNavbar"; // ✅ import
+import { JobSeekerNavbar } from "../../../components/common/Navbar/JobSeekerNavbar"; // Add this import
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -27,20 +28,24 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </span>
       </header>
 
-      {/* Show VendorNavbar only for vendors */}
+      {/* Show appropriate navbar based on user role */}
       {user?.role === "vendor" && <VendorNavbar />}
+      {user?.role === "job_seeker" && <JobSeekerNavbar />}
 
       <div className="flex flex-1">
         {/* Sidebar */}
-        <Sidebar
-          userRole={user?.role as "job_seeker" | "vendor"}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
+        <div className="hidden sm:block">
+          <Sidebar
+            userRole={user?.role as "job_seeker" | "vendor"}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            // Sidebar will be fixed, so no need for sticky here
+          />
+        </div>
 
         {/* Main content */}
-        <main className="flex-1 h-screen overflow-y-auto bg-gray-50">
-          <div className="px-6 py-8">{children}</div>
+        <main className="flex-1 bg-gray-50 pt-16 pl-0 sm:pl-64">
+          <div className="px-4 sm:px-6 py-8">{children}</div>
         </main>
       </div>
     </div>

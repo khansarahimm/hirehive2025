@@ -3,7 +3,8 @@ import { isJobClosed } from "../../utils/jobUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { FiBookmark } from "react-icons/fi";
+import { FiBookmark, FiMapPin, FiDollarSign, FiClock, FiCheckCircle, FiTrash2, FiInfo } from "react-icons/fi";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Job {
   job_id: number;
@@ -34,6 +35,17 @@ export function JobCard({ job }: JobCardProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
+  const [applicationStatus, setApplicationStatus] = useState<string | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+  const { user } = useAuth();
+  const isExpired = isJobClosed(job);
+
+  // Badge logic
+  const now = new Date();
+  const postedDate = new Date(job.posted_date);
+  const expiryDate = new Date(job.expiry_date);
+  const isNew = (now.getTime() - postedDate.getTime()) < 3 * 24 * 60 * 60 * 1000;
+  const isClosingSoon = (expiryDate.getTime() - now.getTime()) < 3 * 24 * 60 * 60 * 1000 && expiryDate > now;
 
   useEffect(() => {
     const fetchStatus = async () => {
@@ -51,6 +63,23 @@ export function JobCard({ job }: JobCardProps) {
     fetchStatus();
   }, [job.job_id]);
 
+  useEffect(() => {
+    const checkApplicationStatus = async () => {
+      if (!user) return;
+      try {
+        const response = await fetch(`/api/applications?jobId=${job.job_id}`);
+        if (response.ok) {
+          const data = await response.json();
+          setApplicationStatus(data.status);
+        }
+      } catch (error) {
+        console.error('Error checking application status:', error);
+      }
+    };
+
+    checkApplicationStatus();
+  }, [job.job_id, user]);
+
   const handleSave = async () => {
     setLoading(true);
     try {
@@ -63,167 +92,149 @@ export function JobCard({ job }: JobCardProps) {
     setLoading(false);
   };
 
+  const handleApply = async () => {
+    if (!user) {
+      // Redirect to login or show login modal
+      return;
+    }
+
+    setIsApplying(true);
+    try {
+      const response = await fetch('/api/applications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ jobId: job.job_id }),
+      });
+
+      if (response.ok) {
+        setApplicationStatus('applied');
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Failed to apply for the job');
+      }
+    } catch (error) {
+      console.error('Error applying for job:', error);
+      alert('Failed to apply for the job');
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
   return (
-    <div className="relative bg-white border border-gray-100 rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all duration-300 ease-in-out group">
-      <div className="flex flex-col-reverse md:flex-row justify-between gap-4 sm:gap-6 md:gap-4">
-        {/* Left Content */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center space-x-3 sm:space-x-4 mb-4 sm:mb-6">
-            {job.users.vendorprofile.logo && (
-              <div className="relative w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 rounded-lg sm:rounded-xl overflow-hidden shadow-sm border border-gray-100 bg-white p-1.5 flex-shrink-0">
-                <Image
-                  src={job.users.vendorprofile.logo}
-                  alt={`${job.users.vendorprofile.company_name} logo`}
-                  fill
-                  className="object-contain"
-                />
-              </div>
-            )}
-            <div className="min-w-0">
-              <h3 className="text-base sm:text-lg lg:text-2xl font-bold text-gray-900 group-hover:text-blue-700 transition-colors mb-1 sm:mb-2 truncate">
-                <Link href={`/jobs/${job.job_id}`}>{job.title}</Link>
-              </h3>
-              <p className="text-sm sm:text-base text-gray-600 font-medium truncate">
-                {job.users.vendorprofile.company_name}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 mb-3 sm:mb-4 lg:mb-6">
-            <span className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border border-blue-100 shadow-sm">
-              {job.job_type}
+    <div className="relative flex flex-col md:flex-row items-center bg-white/70 backdrop-blur-lg rounded-2xl shadow-xl border border-gray-100 p-6 pl-8 overflow-hidden hover:scale-[1.02] hover:shadow-2xl transition group">
+      {/* Gradient Bar */}
+      <div className="absolute left-0 top-4 bottom-4 w-2 rounded-full bg-gradient-to-b from-blue-500 to-purple-500" />
+      {/* Logo */}
+      <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-2xl font-bold shadow mr-6 flex-shrink-0">
+        {job.users?.vendorprofile?.logo ? (
+          <img
+            src={job.users.vendorprofile.logo}
+            alt={job.users.vendorprofile.company_name || 'Company'}
+            className="w-10 h-10 object-contain rounded-full"
+          />
+        ) : (
+          job.users?.vendorprofile?.company_name?.[0] || 'C'
+        )}
+      </div>
+      {/* Info */}
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <h3 className="text-xl font-extrabold text-gray-900 break-words whitespace-normal leading-tight">
+            <Link href={`/jobs/${job.job_id}`}>{job.title}</Link>
+          </h3>
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+            {job.job_type}
+          </span>
+          {job.jobcategories && (
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-700 border border-gray-100">
+              {job.jobcategories.name}
             </span>
-            {job.jobcategories && (
-              <span className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-gray-50 to-gray-100 text-gray-700 border border-gray-100 shadow-sm">
-                {job.jobcategories.name}
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm lg:text-base text-gray-600 mb-3 sm:mb-4 lg:mb-6">
-            <p className="flex items-center">
-              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
-                <svg
-                  className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-              </span>
-              <span className="truncate">{job.location}</span>
-            </p>
-            <p className="flex items-center">
-              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
-                <svg
-                  className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-              </span>
-              <span className="truncate">
-                ${job.salary_min.toLocaleString()} - $
-                {job.salary_max.toLocaleString()}
-              </span>
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm text-gray-500">
-            <span className="flex items-center">
-              <svg
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 text-blue-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              Posted {formatDistanceToNow(new Date(job.posted_date))}
-            </span>
-            <span className="flex items-center">
-              <svg
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 text-blue-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              Expires {formatDate(job.expiry_date)}
-            </span>
-          </div>
-        </div>
-
-        {/* Right Buttons */}
-        <div className="flex flex-col items-start md:items-end gap-3 sm:gap-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            <button
-              onClick={handleSave}
-              aria-label={isSaved ? "Unsave job" : "Save job for later"}
-              className={`p-2 sm:p-2.5 rounded-lg sm:rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 text-blue-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-200 ${
-                loading ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              disabled={loading}
+          )}
+          {/* Status badge */}
+          {job.status && (
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ml-2
+                ${job.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                  job.status === 'accepted' ? 'bg-green-100 text-green-800' :
+                  job.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                  'bg-gray-100 text-gray-800'}
+              `}
+              title={
+                job.status === 'pending' ? 'Your application is pending review.' :
+                job.status === 'accepted' ? 'Your application was accepted!' :
+                job.status === 'rejected' ? 'Your application was rejected.' :
+                job.status
+              }
             >
-              <FiBookmark
-                className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                  isSaved ? "fill-blue-600 text-blue-600" : "text-blue-500"
-                } transition-colors`}
-                fill={isSaved ? "currentColor" : "none"}
-              />
-            </button>
-            {hasApplied ? (
-              <button
-                disabled
-                className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gray-50 to-gray-100 text-gray-400 cursor-not-allowed shadow-sm border border-gray-100 w-full sm:w-auto"
-              >
-                Applied ✓
-              </button>
-            ) : (
-              <Link
-                href={`/jobs/${job.job_id}/apply`}
-                className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-200 shadow-sm w-full sm:w-auto text-center"
-              >
-                Apply Now
-              </Link>
-            )}
-          </div>
-          {isJobClosed(job) && (
-            <span className="inline-flex items-center px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-gray-50 to-gray-100 text-gray-400 border border-gray-100 shadow-sm">
-              Job Closed
+              <FiInfo className="w-3.5 h-3.5 mr-1" />
+              {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+            </span>
+          )}
+          {/* New/Closing Soon badges */}
+          {isNew && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 ml-2" title="New job posting!">
+              New
+            </span>
+          )}
+          {isClosingSoon && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200 ml-2" title="This job is closing soon!">
+              Closing Soon
+            </span>
+          )}
+          {hasApplied && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200 ml-2">
+              <FiCheckCircle className="w-4 h-4 mr-1" /> Applied
             </span>
           )}
         </div>
+        <div className="flex flex-wrap gap-6 mt-2 text-sm text-gray-600">
+          <span className="flex items-center gap-1">
+            <FiMapPin className="w-4 h-4 text-gray-400" />
+            {job.location}
+          </span>
+          <span className="flex items-center gap-1">
+            <FiDollarSign className="w-4 h-4 text-gray-400" />
+            {typeof job.salary_min === 'number' && typeof job.salary_max === 'number'
+              ? `$${job.salary_min.toLocaleString()} - $${job.salary_max.toLocaleString()}`
+              : 'N/A'}
+          </span>
+          <span className="flex items-center gap-1">
+            <FiClock className="w-4 h-4 text-gray-400" />
+            Posted {formatDistanceToNow(new Date(job.posted_date))} ago
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="text-gray-400">at</span>
+            <span className="font-medium text-gray-700">{job.users?.vendorprofile?.company_name || 'Company'}</span>
+          </span>
+        </div>
+      </div>
+      {/* Actions */}
+      <div className="flex flex-col items-end gap-2 ml-6">
+        <div className="flex flex-row items-center gap-2">
+          <button
+            className={`p-2 rounded-lg border border-gray-200 hover:bg-blue-50 text-blue-600 transition ${isSaved ? 'bg-blue-50' : ''}`}
+            aria-label="Bookmark"
+            onClick={handleSave}
+            disabled={loading}
+          >
+            <FiBookmark className={`w-5 h-5 ${isSaved ? 'fill-blue-600' : ''}`} />
+          </button>
+        </div>
+        {hasApplied || applicationStatus === 'applied' ? (
+          <span className="px-4 py-2 rounded-lg bg-green-100 text-green-700 font-semibold text-sm shadow-sm flex items-center gap-1">
+            <FiCheckCircle className="w-4 h-4" /> Applied
+          </span>
+        ) : (
+          <button
+            onClick={handleApply}
+            disabled={isApplying || isExpired}
+            className="px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isApplying ? 'Applying...' : isExpired ? 'Closed' : 'Apply Now'}
+          </button>
+        )}
       </div>
     </div>
   );
