@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "@/utils/dateUtils";
-import { FiMapPin, FiDollarSign, FiBriefcase, FiEye, FiUsers } from "react-icons/fi";
+import { FiMapPin, FiDollarSign, FiBriefcase, FiEye, FiUsers, FiClock } from "react-icons/fi";
 import Link from "next/link";
 import { JobCard } from "../JobCard";
 
@@ -75,47 +75,24 @@ export function RecentApplications() {
   }, [applications]);
 
   return (
-    <section className="mt-8">
-      {loading ? (
-        <div className="text-gray-400 pl-4">Loading...</div>
-      ) : applications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-10">
-          <FiUsers className="w-16 h-16 text-blue-200 mb-4" aria-hidden="true" />
-          <p className="text-gray-700 text-lg font-semibold mb-2 text-center">No recent applications</p>
-          <p className="text-gray-500 text-base mb-4 text-center max-w-xs">You haven't applied to any jobs yet. Start exploring opportunities and apply to kickstart your career journey!</p>
-          <Link
-            href="/jobs"
-            className="mt-2 inline-flex items-center px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 font-semibold shadow"
-            aria-label="Browse jobs and apply"
-          >
-            Browse jobs and apply
-          </Link>
-        </div>
-      ) : (
-        <ol className="relative border-l-2 border-blue-100 ml-2">
-          {applications.slice(0, 5).map((app, idx) => {
-            const jp = app.jobpostings;
-            const job = {
-              ...jp,
-              users: {
-                vendorprofile: {
-                  company_name: jp.users.vendorprofile.company_name,
-                  logo: jp.users.vendorprofile.logo || null,
-                },
-              },
-              posted_date: jp.posted_date || new Date(),
-              expiry_date: jp.expiry_date || new Date(),
-            };
-            // meta fetching logic omitted for brevity, restore as needed
-            return (
-              <li key={app.application_id} className="mb-6 ml-4 flex items-center group">
+    <div className="w-full">
+      <h3 className="text-lg font-bold text-blue-700 mb-4 flex items-center gap-2 tracking-tight">
+        <FiClock className="w-6 h-6 text-blue-600" />
+        Recent Activity
+      </h3>
+      <div className="flex flex-col gap-4 w-full">
+        {applications.length === 0 ? (
+          <div className="text-gray-400 text-center py-8">No recent activity yet.</div>
+        ) : (
+          <ul className="flex flex-col gap-4 w-full">
+            {applications.map((app) => (
+              <li key={app.application_id} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 bg-white border border-gray-100 rounded-xl p-4 shadow-sm w-full">
                 <span className="absolute -left-2.5 flex items-center justify-center w-3 h-3 bg-blue-500 rounded-full ring-2 ring-white group-hover:ring-blue-300 transition" />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                   <Link href={`/dashboard/applications/${app.application_id}`} className="font-semibold text-blue-700 hover:underline">
                     {app.jobpostings.title}
                   </Link>
                   <span className="text-gray-500 text-sm truncate max-w-[120px]">@ {app.jobpostings.users.vendorprofile.company_name}</span>
-                  {/* Job status badge, application status badge, applicant count, and time ago can be restored here as before */}
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${
                     app.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                     app.status === 'accepted' ? 'bg-green-100 text-green-800' :
@@ -129,15 +106,15 @@ export function RecentApplications() {
                   </span>
                 </div>
               </li>
-            );
-          })}
-        </ol>
-      )}
+            ))}
+          </ul>
+        )}
+      </div>
       {applications.length > 0 && !loading && (
         <div className="flex justify-end mt-2">
           <Link href="/dashboard/applications" className="text-sm text-blue-600 hover:underline font-medium">View all activity →</Link>
         </div>
       )}
-    </section>
+    </div>
   );
 }

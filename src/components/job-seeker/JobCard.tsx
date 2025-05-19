@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { useRouter } from 'next/navigation';
+import clsx from 'clsx';
 
 interface Job {
   job_id: number;
@@ -32,9 +33,10 @@ interface Job {
 
 interface JobCardProps {
   job: Job;
+  className?: string;
 }
 
-export function JobCard({ job }: JobCardProps) {
+export function JobCard({ job, className }: JobCardProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
@@ -134,16 +136,16 @@ export function JobCard({ job }: JobCardProps) {
   };
 
   return (
-    <div className="relative flex flex-col md:flex-row items-center bg-white/70 backdrop-blur-lg rounded-2xl shadow-xl border border-gray-100 p-6 pl-8 overflow-hidden hover:scale-[1.02] hover:shadow-2xl transition group">
+    <div className="relative flex flex-col md:flex-row items-center bg-white/70 backdrop-blur-lg rounded-2xl shadow-xl border border-gray-100 p-4 md:p-6 pl-6 md:pl-8 overflow-hidden hover:scale-[1.02] hover:shadow-2xl transition group">
       {/* Gradient Bar */}
       <div className="absolute left-0 top-4 bottom-4 w-2 rounded-full bg-gradient-to-b from-blue-500 to-purple-500" />
       {/* Logo */}
-      <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-2xl font-bold shadow mr-6 flex-shrink-0">
+      <div className="w-12 md:w-14 h-12 md:h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-xl md:text-2xl font-bold shadow mr-4 md:mr-6 flex-shrink-0">
         {job.users?.vendorprofile?.logo ? (
           <img
             src={job.users.vendorprofile.logo}
             alt={job.users.vendorprofile.company_name || 'Company'}
-            className="w-10 h-10 object-contain rounded-full"
+            className="w-8 md:w-10 h-8 md:h-10 object-contain rounded-full"
           />
         ) : (
           job.users?.vendorprofile?.company_name?.[0] || 'C'
@@ -151,18 +153,20 @@ export function JobCard({ job }: JobCardProps) {
       </div>
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-          <h3 className="text-xl font-extrabold text-gray-900 break-words whitespace-normal leading-tight">
+        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+          <h3 className="text-lg md:text-xl font-extrabold text-gray-900 break-words whitespace-normal leading-tight">
             <Link href={`/jobs/${job.job_id}`}>{job.title}</Link>
           </h3>
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-            {job.job_type}
-          </span>
-          {job.jobcategories && (
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-700 border border-gray-100">
-              {job.jobcategories.name}
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center px-2 md:px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+              {job.job_type}
             </span>
-          )}
+            {job.jobcategories && (
+              <span className="inline-flex items-center px-2 md:px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-700 border border-gray-100">
+                {job.jobcategories.name}
+              </span>
+            )}
+          </div>
           {/* Status badge */}
           {job.status && (
             <span
@@ -200,7 +204,7 @@ export function JobCard({ job }: JobCardProps) {
             </span>
           )}
         </div>
-        <div className="flex flex-wrap gap-6 mt-2 text-sm text-gray-600">
+        <div className="flex flex-wrap gap-3 md:gap-6 mt-2 text-sm text-gray-600">
           <span className="flex items-center gap-1">
             <FiMapPin className="w-4 h-4 text-gray-400" />
             {job.location}
@@ -222,7 +226,7 @@ export function JobCard({ job }: JobCardProps) {
         </div>
       </div>
       {/* Actions */}
-      <div className="flex flex-col items-end gap-2 ml-6">
+      <div className="flex flex-row md:flex-col items-center md:items-end gap-2 mt-4 md:mt-0 md:ml-6">
         <div className="flex flex-row items-center gap-2">
           <button
             className={`p-2 rounded-lg border border-gray-200 hover:bg-blue-50 text-blue-600 transition ${isSaved ? 'bg-blue-50' : ''}`}
@@ -230,81 +234,23 @@ export function JobCard({ job }: JobCardProps) {
             onClick={handleSave}
             disabled={loading}
           >
-            <FiBookmark className={`w-5 h-5 ${isSaved ? 'fill-blue-600' : ''}`} />
+            <FiBookmark className={`w-4 md:w-5 h-4 md:h-5 ${isSaved ? 'fill-blue-600' : ''}`} />
           </button>
         </div>
         {hasApplied || applicationStatus === 'applied' ? (
-          <span className="px-4 py-2 rounded-lg bg-green-100 text-green-700 font-semibold text-sm shadow-sm flex items-center gap-1">
-            <FiCheckCircle className="w-4 h-4" /> Applied
+          <span className="px-3 md:px-4 py-2 rounded-lg bg-green-100 text-green-700 font-semibold text-xs md:text-sm shadow-sm flex items-center gap-1">
+            <FiCheckCircle className="w-3 md:w-4 h-3 md:h-4" /> Applied
           </span>
         ) : (
           <button
             onClick={() => router.push(`/jobs/${job.job_id}/apply`)}
             disabled={isApplying || isExpired}
-            className="px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-4 md:px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-xs md:text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
             Apply Now
           </button>
         )}
       </div>
-      {/* Apply Now Modal */}
-      <Transition appear show={isApplyModalOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={() => setIsApplyModalOpen(false)}>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <div className="fixed inset-0 bg-black bg-opacity-25" />
-          </Transition.Child>
-          <div className="fixed inset-0 overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center p-4 text-center">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 scale-95"
-                enterTo="opacity-100 scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 scale-100"
-                leaveTo="opacity-0 scale-95"
-              >
-                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                  <Dialog.Title as="h3" className="text-lg font-bold leading-6 text-gray-900 mb-4">
-                    Apply for {job.title}
-                  </Dialog.Title>
-                  <form onSubmit={handleApplySubmit} className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                      <input type="text" value={appName} onChange={e => setAppName(e.target.value)} required className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                      <input type="email" value={appEmail} onChange={e => setAppEmail(e.target.value)} required className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Resume (PDF)</label>
-                      <input type="file" accept="application/pdf" onChange={e => setAppResume(e.target.files?.[0] || null)} className="w-full" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Cover Letter</label>
-                      <textarea value={appCoverLetter} onChange={e => setAppCoverLetter(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows={3} />
-                    </div>
-                    {appError && <div className="text-red-600 text-sm">{appError}</div>}
-                    <div className="flex justify-end gap-2 mt-4">
-                      <button type="button" onClick={() => setIsApplyModalOpen(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
-                      <button type="submit" disabled={appLoading} className="px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed">{appLoading ? 'Submitting...' : 'Submit Application'}</button>
-                    </div>
-                  </form>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
-          </div>
-        </Dialog>
-      </Transition>
     </div>
   );
 }

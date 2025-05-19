@@ -497,10 +497,10 @@ export function JobSeekerProfile() {
   }
 
   return (
-    <div className="bg-white border border-gray-100 rounded-3xl p-4 sm:p-8 shadow-2xl w-full transition-shadow duration-300 hover:shadow-2xl">
-      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-stretch">
+    <div className="bg-white border border-gray-100 rounded-3xl p-4 sm:p-8 shadow-2xl w-full max-w-full overflow-x-hidden transition-shadow duration-300 hover:shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-6 items-stretch w-full max-w-full">
         {/* Profile Header (left) */}
-        <div className="flex flex-col items-center min-w-0 max-w-full lg:min-w-[280px] lg:max-w-[340px] w-full bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-4 sm:p-6 shadow-md h-full mb-4 lg:mb-0">
+        <div className="flex flex-col items-center w-full lg:min-w-[280px] lg:max-w-[340px] bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-4 sm:p-6 shadow-md h-full">
           <div className="relative w-32 h-32 rounded-full overflow-hidden bg-white border-4 border-blue-200 shadow-lg mb-4 mx-auto">
             {previewPhoto ? (
               <Image
@@ -533,7 +533,7 @@ export function JobSeekerProfile() {
           )}
           {completionPercentage < 100 && (
             <div className="mt-8 w-full">
-              <div className="mb-2 flex justify-between items-center">
+              <div className="mb-2 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-0 w-full">
                 <span className="text-xs font-medium text-blue-700 flex items-center gap-1"><FiCheckCircle className="w-4 h-4" /> Profile Completion</span>
                 <span className="text-xs font-medium text-blue-700">{completionPercentage}%</span>
               </div>
@@ -543,16 +543,16 @@ export function JobSeekerProfile() {
                   style={{ width: `${completionPercentage}%` }}
                 />
               </div>
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-gray-500 break-words w-full">
                 Missing: {missingFields.join(', ')}
               </p>
             </div>
           )}
         </div>
         {/* Info Cards (right) */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full items-stretch">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-full items-stretch">
           {/* Education & Experience */}
-          <div className="bg-white rounded-2xl p-7 border border-gray-100 flex flex-col h-full shadow-sm hover:shadow-lg transition-shadow duration-300 min-h-[380px]">
+          <div className="bg-white rounded-2xl p-7 border border-gray-100 flex flex-col h-full shadow-sm hover:shadow-lg transition-shadow duration-300 min-h-[380px] w-full max-w-full">
             <h3 className="text-lg font-bold text-blue-700 mb-4 flex items-center gap-2 tracking-tight">
               <FiBookOpen className="w-6 h-6 text-blue-600" />
               Education & Experience

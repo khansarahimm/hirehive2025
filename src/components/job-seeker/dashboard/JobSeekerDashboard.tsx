@@ -129,38 +129,38 @@ export function JobSeekerDashboard() {
   const { percent: completionPercentage, completed: completedFields, missing: missingFields } = getProfileCompletion(profile);
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-gray-50 w-full max-w-full">
       {/* Personalized Greeting */}
-      <div className="px-4 sm:px-6 pt-6 sm:pt-8 pb-2">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+      <div className="px-4 md:px-6 pt-6 md:pt-8 pb-2 w-full max-w-full">
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900">
           {profile?.users?.name ? `Welcome back, ${profile.users.name}!` : 'Welcome to your dashboard!'}
         </h1>
-        <p className="text-gray-600 mt-1 text-sm sm:text-base">Here's a snapshot of your job search journey.</p>
+        <p className="text-gray-600 mt-1 text-sm md:text-base">Here's a snapshot of your job search journey.</p>
       </div>
-      <div className="space-y-8 sm:space-y-10">
-        {/* Welcome Section with Profile Completion */}
-        <div>
-          <div className="flex items-center gap-2 mb-3 sm:mb-4">
-            <div className="w-2 h-6 sm:h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Profile Completion</h2>
+      <div className="flex flex-col space-y-8 md:space-y-10 w-full max-w-full">
+        {/* Profile Completion Card */}
+        <div className="bg-white rounded-2xl shadow border border-gray-100 p-4 md:p-6 w-full max-w-full">
+          <div className="flex items-center gap-2 mb-3 md:mb-4">
+            <div className="w-2 h-6 md:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg md:text-xl font-bold text-gray-900 tracking-tight">Profile Completion</h2>
           </div>
-          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-md hover:shadow-lg transition-shadow duration-300">
+          <div>
             {/* Concise, strong profile completion */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 sm:mb-3 gap-2 sm:gap-0">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-2 md:mb-3 gap-2 md:gap-0">
               <div className="flex items-center gap-2">
-                <FiCheckCircle className={`w-5 h-5 sm:w-6 sm:h-6 ${completionPercentage === 100 ? 'text-green-500' : 'text-blue-600'} flex-shrink-0`} />
-                <h3 className="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Profile Progress</h3>
+                <FiCheckCircle className={`w-5 h-5 md:w-6 md:h-6 ${completionPercentage === 100 ? 'text-green-500' : 'text-blue-600'} flex-shrink-0`} />
+                <h3 className="text-base md:text-lg font-bold text-gray-900 tracking-tight">Profile Progress</h3>
                 {completionPercentage === 100 && (
                   <span className="ml-2 px-2 py-0.5 rounded-full bg-green-600 text-white text-xs font-bold flex items-center gap-1 animate-pulse">
                     <FiAward className="w-4 h-4" /> 100%
                   </span>
                 )}
               </div>
-              <span className={`text-sm sm:text-base font-bold ${completionPercentage === 100 ? 'text-green-600' : 'text-blue-600'} whitespace-nowrap`}>
+              <span className={`text-sm md:text-base font-bold ${completionPercentage === 100 ? 'text-green-600' : 'text-blue-600'} whitespace-nowrap`}>
                 {profileLoading ? '...' : `${completedFields.length}/${PROFILE_FIELDS.length} steps`}
               </span>
             </div>
-            <div className="w-full h-3 sm:h-4 bg-gray-100 rounded-full overflow-hidden mb-1 sm:mb-2">
+            <div className="w-full h-3 md:h-4 bg-gray-100 rounded-full overflow-hidden mb-1 md:mb-2">
               <div
                 className="h-full bg-gradient-to-r from-blue-600 via-purple-500 to-green-400 rounded-full transition-all duration-700"
                 style={{ width: `${completionPercentage}%` }}
@@ -184,64 +184,64 @@ export function JobSeekerDashboard() {
           </div>
         </div>
 
-        {/* Insights Row */}
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-2 h-6 sm:h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Job Market Insights</h2>
+        {/* Job Market Insights Card */}
+        <div className="bg-white rounded-2xl shadow border border-gray-100 p-4 md:p-6 w-full max-w-full">
+          <div className="flex items-center gap-2 mb-3 md:mb-4">
+            <div className="w-2 h-6 md:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg md:text-xl font-bold text-gray-900 tracking-tight">Job Market Insights</h2>
           </div>
-          <div className="w-full flex flex-row gap-3 sm:gap-4 overflow-x-auto py-3 sm:py-4 px-1 sm:px-2">
+          <div className="w-full flex flex-wrap gap-3 md:gap-4 py-3 md:py-4 px-1 md:px-2">
             {/* Pill 1: Trending Jobs */}
-            <div className="bg-blue-600 flex items-center gap-3 rounded-2xl px-6 py-4 min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
-              <span className="text-3xl"><FiTrendingUp /></span>
+            <div className="bg-blue-600 flex items-center gap-3 rounded-2xl px-4 md:px-6 py-3 md:py-4 min-w-[180px] md:min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
+              <span className="text-2xl md:text-3xl"><FiTrendingUp /></span>
               <div>
-                <div className="text-lg font-bold leading-tight">12,000+</div>
-                <div className="text-sm font-medium opacity-80">React jobs</div>
+                <div className="text-base md:text-lg font-bold leading-tight">12,000+</div>
+                <div className="text-xs md:text-sm font-medium opacity-80">React jobs</div>
               </div>
             </div>
             {/* Pill 2: Salary */}
-            <div className="bg-green-600 flex items-center gap-3 rounded-2xl px-6 py-4 min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
-              <span className="text-3xl"><FiDollarSign /></span>
+            <div className="bg-green-600 flex items-center gap-3 rounded-2xl px-4 md:px-6 py-3 md:py-4 min-w-[180px] md:min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
+              <span className="text-2xl md:text-3xl"><FiDollarSign /></span>
               <div>
-                <div className="text-lg font-bold leading-tight">$92k</div>
-                <div className="text-sm font-medium opacity-80">Avg. salary</div>
+                <div className="text-base md:text-lg font-bold leading-tight">$92k</div>
+                <div className="text-xs md:text-sm font-medium opacity-80">Avg. salary</div>
               </div>
             </div>
             {/* Pill 3: Remote Jobs */}
-            <div className="bg-purple-600 flex items-center gap-3 rounded-2xl px-6 py-4 min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
-              <span className="text-3xl"><FiGlobe /></span>
+            <div className="bg-purple-600 flex items-center gap-3 rounded-2xl px-4 md:px-6 py-3 md:py-4 min-w-[180px] md:min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
+              <span className="text-2xl md:text-3xl"><FiGlobe /></span>
               <div>
-                <div className="text-lg font-bold leading-tight">38%</div>
-                <div className="text-sm font-medium opacity-80">Remote jobs</div>
+                <div className="text-base md:text-lg font-bold leading-tight">38%</div>
+                <div className="text-xs md:text-sm font-medium opacity-80">Remote jobs</div>
               </div>
             </div>
             {/* Pill 4: Top Companies */}
-            <div className="bg-yellow-500 flex items-center gap-3 rounded-2xl px-6 py-4 min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
-              <span className="text-3xl"><FiAward /></span>
+            <div className="bg-yellow-500 flex items-center gap-3 rounded-2xl px-4 md:px-6 py-3 md:py-4 min-w-[180px] md:min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
+              <span className="text-2xl md:text-3xl"><FiAward /></span>
               <div>
-                <div className="text-lg font-bold leading-tight">Google, Meta, IBM</div>
-                <div className="text-sm font-medium opacity-80">Top hiring</div>
+                <div className="text-base md:text-lg font-bold leading-tight">Google, Meta, IBM</div>
+                <div className="text-xs md:text-sm font-medium opacity-80">Top hiring</div>
               </div>
             </div>
             {/* Pill 5: Most Applied Role */}
-            <div className="bg-red-500 flex items-center gap-3 rounded-2xl px-6 py-4 min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
-              <span className="text-3xl"><FiBriefcase /></span>
+            <div className="bg-red-500 flex items-center gap-3 rounded-2xl px-4 md:px-6 py-3 md:py-4 min-w-[180px] md:min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
+              <span className="text-2xl md:text-3xl"><FiBriefcase /></span>
               <div>
-                <div className="text-lg font-bold leading-tight">Product Manager</div>
-                <div className="text-sm font-medium opacity-80">Most applied role</div>
+                <div className="text-base md:text-lg font-bold leading-tight">Product Manager</div>
+                <div className="text-xs md:text-sm font-medium opacity-80">Most applied role</div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Featured Job Opportunities List */}
-        <div>
-          <div className="flex items-center gap-2 mb-3 sm:mb-4">
-            <div className="w-2 h-6 sm:h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Featured Opportunities</h2>
+        {/* Featured Opportunities Card */}
+        <div className="bg-white rounded-2xl shadow border border-gray-100 p-4 md:p-6 w-full max-w-full">
+          <div className="flex items-center gap-2 mb-3 md:mb-4">
+            <div className="w-2 h-6 md:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg md:text-xl font-bold text-gray-900 tracking-tight">Featured Opportunities</h2>
             <Link 
               href="/jobs" 
-              className="ml-auto text-xs sm:text-base font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
+              className="ml-auto text-xs md:text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
             >
               View all jobs
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -249,20 +249,18 @@ export function JobSeekerDashboard() {
               </svg>
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6 lg:gap-8">
+          <div className="space-y-4 w-full max-w-full">
             {jobs.map((job) => (
-              <div key={job.job_id} className="h-full">
-                <JobCard job={job} />
-              </div>
+              <JobCard key={job.job_id} job={job} />
             ))}
           </div>
         </div>
 
-        {/* Recent Activity Timeline */}
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-2 h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-xl font-bold text-gray-900 tracking-tight">Recent Activity</h2>
+        {/* Recent Activity Card */}
+        <div className="bg-white rounded-2xl shadow border border-gray-100 p-4 md:p-6 w-full max-w-full">
+          <div className="flex items-center gap-2 mb-3 md:mb-4">
+            <div className="w-2 h-6 md:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg md:text-xl font-bold text-gray-900 tracking-tight">Recent Activity</h2>
           </div>
           <RecentApplications />
         </div>
