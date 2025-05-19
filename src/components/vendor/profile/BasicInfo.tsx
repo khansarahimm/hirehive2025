@@ -35,7 +35,7 @@ export function BasicInfo({ formData, handleChange }: BasicInfoProps) {
   ];
 
   return (
-    <div className="bg-white p-5 rounded-lg shadow-sm mb-6">
+    <div className="bg-white  p-5 rounded-lg shadow-sm mb-6">
       <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -137,7 +137,7 @@ export function BasicInfo({ formData, handleChange }: BasicInfoProps) {
         </div>
       </div>
 
-      <div className="mt-6 space-y-2">
+      <div className="mt-6 space-y-2  ">
         <label className="block text-sm font-medium text-gray-700">
           Company Description <span className="text-red-500">*</span>
         </label>

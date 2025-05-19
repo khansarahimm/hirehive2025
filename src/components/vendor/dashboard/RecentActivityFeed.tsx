@@ -1,4 +1,10 @@
-import { FiBriefcase, FiEdit2, FiUserPlus, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
+import {
+  FiBriefcase,
+  FiEdit2,
+  FiUserPlus,
+  FiCheckCircle,
+  FiAlertCircle,
+} from "react-icons/fi";
 
 const mockActivities = [
   {
@@ -54,39 +60,48 @@ const mockActivities = [
 function getIcon(type: string) {
   switch (type) {
     case "job_posted":
-      return <FiBriefcase className="text-blue-600" />;
+      return <FiBriefcase className="text-blue-600 text-xl sm:text-2xl" />;
     case "application_received":
-      return <FiUserPlus className="text-green-600" />;
+      return <FiUserPlus className="text-green-600 text-xl sm:text-2xl" />;
     case "profile_updated":
-      return <FiEdit2 className="text-yellow-500" />;
+      return <FiEdit2 className="text-yellow-500 text-xl sm:text-2xl" />;
     case "job_closed":
-      return <FiAlertCircle className="text-red-500" />;
+      return <FiAlertCircle className="text-red-500 text-xl sm:text-2xl" />;
     case "job_edited":
-      return <FiEdit2 className="text-blue-500" />;
+      return <FiEdit2 className="text-blue-500 text-xl sm:text-2xl" />;
     case "job_expiring":
-      return <FiAlertCircle className="text-orange-500" />;
+      return <FiAlertCircle className="text-orange-500 text-xl sm:text-2xl" />;
     case "profile_completed":
-      return <FiCheckCircle className="text-green-600" />;
+      return <FiCheckCircle className="text-green-600 text-xl sm:text-2xl" />;
     default:
-      return <FiBriefcase className="text-gray-400" />;
+      return <FiBriefcase className="text-gray-400 text-xl sm:text-2xl" />;
   }
 }
 
 export function RecentActivityFeed() {
   return (
-    <div className="bg-white border border-gray-100 rounded-2xl shadow p-6 mb-8">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
+    <div className="bg-white border-l-4 border-blue-600  relative p-6 rounded-2xl  shadow px-4 py-5 sm:px-6 sm:py-6 mb-8 w-full max-w-full">
+      <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+        Recent Activity
+      </h2>
       <ul className="divide-y divide-gray-100">
         {mockActivities.map((activity) => (
-          <li key={activity.id} className="flex items-start gap-4 py-3">
-            <div className="mt-1">{getIcon(activity.type)}</div>
+          <li
+            key={activity.id}
+            className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 py-3"
+          >
+            <div className="mt-0.5">{getIcon(activity.type)}</div>
             <div className="flex-1">
-              <div className="text-gray-800 text-sm">{activity.message}</div>
-              <div className="text-xs text-gray-400 mt-1">{activity.timestamp}</div>
+              <div className="text-gray-800 text-sm sm:text-base">
+                {activity.message}
+              </div>
+              <div className="text-xs sm:text-sm text-gray-400 mt-1">
+                {activity.timestamp}
+              </div>
             </div>
           </li>
         ))}
       </ul>
     </div>
   );
-} 
+}

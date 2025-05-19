@@ -9,28 +9,27 @@ interface RoleSelectorProps
 }
 
 export const RoleSelector = forwardRef<HTMLSelectElement, RoleSelectorProps>(
-  ({ error, label = 'Sign up as', ...props }, ref) => {
+  ({ error, label = "Sign up as", ...props }, ref) => {
     return (
       <FormControl label={label} error={error}>
         <div className="relative mt-1">
           <select
             ref={ref}
-            className={
-              `block w-full pl-4 pr-12 py-3 bg-white/10 border border-white/15 rounded-xl text-white font-medium
-              focus:outline-none focus:ring-2 focus:ring-[#b191fa] focus:border-transparent
-              transition-all duration-200 backdrop-blur-md appearance-none
-              hover:bg-white/15
-              ${error ? 'border-red-500/50 focus:ring-red-500/50' : ''}`
-            }
+            className={`block w-full pl-4 pr-12 py-3 bg-white border rounded-xl text-gray-900 font-medium
+              focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400
+              transition-all duration-200 appearance-none
+              ${error ? "border-red-500" : "border-gray-300"}`}
             defaultValue=""
             {...props}
           >
-            <option value="" disabled className="bg-[#18192b] text-[#b3b6d4]">Select your role</option>
-            <option value="job_seeker" className="bg-[#18192b] text-white hover:bg-[#23244a]">Job Seeker</option>
-            <option value="vendor" className="bg-[#18192b] text-white hover:bg-[#23244a]">Vendor</option>
+            <option value="" disabled>
+              Select your role
+            </option>
+            <option value="job_seeker">Job Seeker</option>
+            <option value="vendor">Vendor</option>
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
-            <FiChevronDown className="h-5 w-5 text-white/50" />
+            <FiChevronDown className="h-5 w-5 text-gray-500" />
           </div>
         </div>
       </FormControl>

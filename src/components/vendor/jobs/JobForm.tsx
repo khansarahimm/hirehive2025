@@ -9,7 +9,17 @@ import {
   SkillOption,
 } from "@/types/job/jobTypes";
 import { useRouter } from "next/navigation";
-import { FiSave, FiArrowLeft, FiBriefcase, FiMapPin, FiDollarSign, FiClock, FiList, FiUsers, FiCalendar } from "react-icons/fi";
+import {
+  FiSave,
+  FiArrowLeft,
+  FiBriefcase,
+  FiMapPin,
+  FiDollarSign,
+  FiClock,
+  FiList,
+  FiUsers,
+  FiCalendar,
+} from "react-icons/fi";
 import Link from "next/link";
 import Select from "react-select";
 
@@ -212,7 +222,10 @@ export default function JobForm({
             </h2>
             <div className="space-y-6">
               <div>
-                <label htmlFor="title" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="title"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Job Title <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -228,14 +241,19 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="category_id" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="category_id"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Job Category
                 </label>
                 <Select
                   id="category_id"
                   name="category_id"
                   options={categories}
-                  value={categories.find((option) => option.value === formData.category_id)}
+                  value={categories.find(
+                    (option) => option.value === formData.category_id
+                  )}
                   onChange={handleCategoryChange}
                   placeholder="Select a category"
                   className="react-select-container"
@@ -244,35 +262,37 @@ export default function JobForm({
                   styles={{
                     control: (base, state) => ({
                       ...base,
-                      backgroundColor: '#f8fafc',
-                      borderColor: state.isFocused ? '#5f6cff' : '#e5e7eb',
-                      boxShadow: state.isFocused ? '0 0 0 2px #c7d2fe' : undefined,
-                      '&:hover': {
-                        borderColor: '#5f6cff',
+                      backgroundColor: "#f8fafc",
+                      borderColor: state.isFocused ? "#5f6cff" : "#e5e7eb",
+                      boxShadow: state.isFocused
+                        ? "0 0 0 2px #c7d2fe"
+                        : undefined,
+                      "&:hover": {
+                        borderColor: "#5f6cff",
                       },
                       minHeight: 44,
                     }),
                     menu: (base) => ({
                       ...base,
-                      backgroundColor: '#fff',
-                      border: '1px solid #e5e7eb',
+                      backgroundColor: "#fff",
+                      border: "1px solid #e5e7eb",
                       zIndex: 20,
                     }),
                     option: (base, state) => ({
                       ...base,
-                      backgroundColor: state.isFocused ? '#e0e7ff' : '#fff',
-                      color: '#1e293b',
-                      '&:hover': {
-                        backgroundColor: '#e0e7ff',
+                      backgroundColor: state.isFocused ? "#e0e7ff" : "#fff",
+                      color: "#1e293b",
+                      "&:hover": {
+                        backgroundColor: "#e0e7ff",
                       },
                     }),
                     singleValue: (base) => ({
                       ...base,
-                      color: '#1e293b',
+                      color: "#1e293b",
                     }),
                     input: (base) => ({
                       ...base,
-                      color: '#1e293b',
+                      color: "#1e293b",
                     }),
                   }}
                 />
@@ -288,7 +308,10 @@ export default function JobForm({
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="job_type" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="job_type"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Job Type <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -306,7 +329,10 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="location" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="location"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Location
                 </label>
                 <input
@@ -330,7 +356,10 @@ export default function JobForm({
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="salary_min" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="salary_min"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Minimum Salary
                 </label>
                 <input
@@ -347,7 +376,10 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="salary_max" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="salary_max"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Maximum Salary
                 </label>
                 <input
@@ -364,7 +396,10 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="experience_min" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="experience_min"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Minimum Experience (years)
                 </label>
                 <input
@@ -380,7 +415,10 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="experience_max" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="experience_max"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Maximum Experience (years)
                 </label>
                 <input
@@ -417,42 +455,44 @@ export default function JobForm({
                 styles={{
                   control: (base, state) => ({
                     ...base,
-                    backgroundColor: '#f8fafc',
-                    borderColor: state.isFocused ? '#5f6cff' : '#e5e7eb',
-                    boxShadow: state.isFocused ? '0 0 0 2px #c7d2fe' : undefined,
-                    '&:hover': {
-                      borderColor: '#5f6cff',
+                    backgroundColor: "#f8fafc",
+                    borderColor: state.isFocused ? "#5f6cff" : "#e5e7eb",
+                    boxShadow: state.isFocused
+                      ? "0 0 0 2px #c7d2fe"
+                      : undefined,
+                    "&:hover": {
+                      borderColor: "#5f6cff",
                     },
                     minHeight: 44,
                   }),
                   menu: (base) => ({
                     ...base,
-                    backgroundColor: '#fff',
-                    border: '1px solid #e5e7eb',
+                    backgroundColor: "#fff",
+                    border: "1px solid #e5e7eb",
                     zIndex: 20,
                   }),
                   option: (base, state) => ({
                     ...base,
-                    backgroundColor: state.isFocused ? '#e0e7ff' : '#fff',
-                    color: '#1e293b',
-                    '&:hover': {
-                      backgroundColor: '#e0e7ff',
+                    backgroundColor: state.isFocused ? "#e0e7ff" : "#fff",
+                    color: "#1e293b",
+                    "&:hover": {
+                      backgroundColor: "#e0e7ff",
                     },
                   }),
                   multiValue: (base) => ({
                     ...base,
-                    backgroundColor: '#e0e7ff',
+                    backgroundColor: "#e0e7ff",
                   }),
                   multiValueLabel: (base) => ({
                     ...base,
-                    color: '#1e293b',
+                    color: "#1e293b",
                   }),
                   multiValueRemove: (base) => ({
                     ...base,
-                    color: '#1e293b',
-                    '&:hover': {
-                      backgroundColor: '#c7d2fe',
-                      color: '#1e293b',
+                    color: "#1e293b",
+                    "&:hover": {
+                      backgroundColor: "#c7d2fe",
+                      color: "#1e293b",
                     },
                   }),
                 }}
@@ -468,7 +508,10 @@ export default function JobForm({
             </h2>
             <div className="space-y-6">
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="description"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Job Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -484,7 +527,10 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="requirements" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="requirements"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Requirements
                 </label>
                 <textarea
@@ -499,7 +545,10 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="who_should_apply" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="who_should_apply"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Who Should Apply
                 </label>
                 <textarea
@@ -523,7 +572,10 @@ export default function JobForm({
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="status" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="status"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Status <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -540,14 +592,23 @@ export default function JobForm({
               </div>
 
               <div>
-                <label htmlFor="expiry_date" className="block text-sm font-medium text-gray-500 mb-2">
+                <label
+                  htmlFor="expiry_date"
+                  className="block text-sm font-medium text-gray-500 mb-2"
+                >
                   Expiry Date
                 </label>
                 <input
                   type="date"
                   id="expiry_date"
                   name="expiry_date"
-                  value={formData.expiry_date ? new Date(formData.expiry_date).toISOString().split("T")[0] : ""}
+                  value={
+                    formData.expiry_date
+                      ? new Date(formData.expiry_date)
+                          .toISOString()
+                          .split("T")[0]
+                      : ""
+                  }
                   onChange={handleChange}
                   className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
                   min={new Date().toISOString().split("T")[0]}

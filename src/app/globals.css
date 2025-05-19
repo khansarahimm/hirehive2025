@@ -1,10 +1,3 @@
-@import "tailwindcss";
-
-@theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -22,7 +15,7 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
   font-size: 18px;
   line-height: 1.6;
   cursor: default;
@@ -46,7 +39,9 @@ p {
 }
 
 /* Form elements */
-input, select, textarea {
+input,
+select,
+textarea {
   @apply text-lg p-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all;
 }
 
