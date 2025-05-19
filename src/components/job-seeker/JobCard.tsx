@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { FiBookmark, FiMapPin, FiDollarSign, FiClock, FiCheckCircle, FiTrash2, FiInfo } from "react-icons/fi";
 import { useAuth } from "@/contexts/AuthContext";
+import { Dialog, Transition } from '@headlessui/react';
+import { Fragment } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface Job {
   job_id: number;
@@ -39,6 +42,14 @@ export function JobCard({ job }: JobCardProps) {
   const [isApplying, setIsApplying] = useState(false);
   const { user } = useAuth();
   const isExpired = isJobClosed(job);
+  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const [appName, setAppName] = useState(user?.name || '');
+  const [appEmail, setAppEmail] = useState(user?.email || '');
+  const [appResume, setAppResume] = useState<File | null>(null);
+  const [appCoverLetter, setAppCoverLetter] = useState('');
+  const [appError, setAppError] = useState<string | null>(null);
+  const [appLoading, setAppLoading] = useState(false);
+  const router = useRouter();
 
   // Badge logic
   const now = new Date();
@@ -92,33 +103,33 @@ export function JobCard({ job }: JobCardProps) {
     setLoading(false);
   };
 
-  const handleApply = async () => {
-    if (!user) {
-      // Redirect to login or show login modal
-      return;
-    }
-
-    setIsApplying(true);
+  const handleApplySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAppError(null);
+    setAppLoading(true);
     try {
+      const formData = new FormData();
+      formData.append('jobId', String(job.job_id));
+      formData.append('name', appName);
+      formData.append('email', appEmail);
+      if (appResume) formData.append('resume', appResume);
+      if (appCoverLetter) formData.append('coverLetter', appCoverLetter);
       const response = await fetch('/api/applications', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ jobId: job.job_id }),
+        credentials: 'include',
+        body: formData,
       });
-
-      if (response.ok) {
-        setApplicationStatus('applied');
-      } else {
+      if (!response.ok) {
         const data = await response.json();
-        alert(data.error || 'Failed to apply for the job');
+        setAppError(data.error || 'Failed to apply for the job');
+      } else {
+        setApplicationStatus('applied');
+        setIsApplyModalOpen(false);
       }
     } catch (error) {
-      console.error('Error applying for job:', error);
-      alert('Failed to apply for the job');
+      setAppError('Failed to apply for the job');
     } finally {
-      setIsApplying(false);
+      setAppLoading(false);
     }
   };
 
@@ -228,14 +239,72 @@ export function JobCard({ job }: JobCardProps) {
           </span>
         ) : (
           <button
-            onClick={handleApply}
+            onClick={() => router.push(`/jobs/${job.job_id}/apply`)}
             disabled={isApplying || isExpired}
             className="px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isApplying ? 'Applying...' : isExpired ? 'Closed' : 'Apply Now'}
+            Apply Now
           </button>
         )}
       </div>
+      {/* Apply Now Modal */}
+      <Transition appear show={isApplyModalOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-50" onClose={() => setIsApplyModalOpen(false)}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black bg-opacity-25" />
+          </Transition.Child>
+          <div className="fixed inset-0 overflow-y-auto">
+            <div className="flex min-h-full items-center justify-center p-4 text-center">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+                  <Dialog.Title as="h3" className="text-lg font-bold leading-6 text-gray-900 mb-4">
+                    Apply for {job.title}
+                  </Dialog.Title>
+                  <form onSubmit={handleApplySubmit} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                      <input type="text" value={appName} onChange={e => setAppName(e.target.value)} required className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                      <input type="email" value={appEmail} onChange={e => setAppEmail(e.target.value)} required className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Resume (PDF)</label>
+                      <input type="file" accept="application/pdf" onChange={e => setAppResume(e.target.files?.[0] || null)} className="w-full" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Cover Letter</label>
+                      <textarea value={appCoverLetter} onChange={e => setAppCoverLetter(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows={3} />
+                    </div>
+                    {appError && <div className="text-red-600 text-sm">{appError}</div>}
+                    <div className="flex justify-end gap-2 mt-4">
+                      <button type="button" onClick={() => setIsApplyModalOpen(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-50">Cancel</button>
+                      <button type="submit" disabled={appLoading} className="px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed">{appLoading ? 'Submitting...' : 'Submit Application'}</button>
+                    </div>
+                  </form>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
     </div>
   );
 }

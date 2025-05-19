@@ -25,10 +25,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }
 
-    const { jobId } = await request.json();
-    if (!jobId) {
+    // Use formData, not json
+    const formData = await request.formData();
+    const jobIdRaw = formData.get('jobId');
+    const jobId = typeof jobIdRaw === 'string' ? parseInt(jobIdRaw, 10) : undefined;
+    if (!jobId || isNaN(jobId)) {
       return NextResponse.json({ error: 'Job ID is required' }, { status: 400 });
     }
+    // You can also get: fullName, email, coverLetter, resume (as File)
+    // const fullName = formData.get('fullName');
+    // const email = formData.get('email');
+    // const coverLetter = formData.get('coverLetter');
+    // const resume = formData.get('resume'); // File
 
     // Check if user has already applied
     const existingApplication = await prisma.jobapplications.findFirst({

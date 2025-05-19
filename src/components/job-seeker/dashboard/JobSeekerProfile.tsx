@@ -348,9 +348,9 @@ export function JobSeekerProfile() {
   if (isEditing) {
     return (
       <form onSubmit={handleSubmit} className="w-full">
-        <div className="flex flex-col lg:flex-row gap-6 items-stretch">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-stretch">
           {/* Profile Photo Card (left) */}
-          <div className="flex flex-col items-center min-w-[280px] max-w-[340px] w-full bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md h-full">
+          <div className="flex flex-col items-center min-w-0 max-w-full lg:min-w-[280px] lg:max-w-[340px] w-full bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-4 sm:p-6 shadow-md h-full mb-4 lg:mb-0">
             <div className="relative w-32 h-32 rounded-full overflow-hidden bg-white border-4 border-blue-200 shadow-lg mb-4 mx-auto">
               {previewPhoto ? (
                 <Image
@@ -386,7 +386,7 @@ export function JobSeekerProfile() {
             </div>
           </div>
           {/* Form Card (right) */}
-          <div className="flex-1 bg-white rounded-2xl p-7 border border-gray-100 flex flex-col h-full shadow-sm min-h-[380px]">
+          <div className="flex-1 bg-white rounded-2xl p-4 sm:p-7 border border-gray-100 flex flex-col h-full shadow-sm min-h-[380px]">
             <h3 className="text-lg font-bold text-blue-700 mb-4 flex items-center gap-2 tracking-tight">
               <FiUser className="w-6 h-6 text-blue-600" />
               Personal Information
@@ -477,7 +477,7 @@ export function JobSeekerProfile() {
           </div>
         </div>
         {/* Save/Cancel Buttons below the form card */}
-        <div className="flex justify-end gap-2 mt-8">
+        <div className="flex flex-col sm:flex-row justify-end gap-2 mt-6 sm:mt-8 w-full">
           <button
             type="button"
             onClick={() => setIsEditing(false)}
@@ -497,10 +497,10 @@ export function JobSeekerProfile() {
   }
 
   return (
-    <div className="bg-white border border-gray-100 rounded-3xl p-8 shadow-2xl w-full transition-shadow duration-300 hover:shadow-2xl">
-      <div className="flex flex-col lg:flex-row gap-6 items-stretch">
+    <div className="bg-white border border-gray-100 rounded-3xl p-4 sm:p-8 shadow-2xl w-full transition-shadow duration-300 hover:shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 items-stretch">
         {/* Profile Header (left) */}
-        <div className="flex flex-col items-center min-w-[280px] max-w-[340px] w-full bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md h-full">
+        <div className="flex flex-col items-center min-w-0 max-w-full lg:min-w-[280px] lg:max-w-[340px] w-full bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-4 sm:p-6 shadow-md h-full mb-4 lg:mb-0">
           <div className="relative w-32 h-32 rounded-full overflow-hidden bg-white border-4 border-blue-200 shadow-lg mb-4 mx-auto">
             {previewPhoto ? (
               <Image
@@ -550,7 +550,7 @@ export function JobSeekerProfile() {
           )}
         </div>
         {/* Info Cards (right) */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full items-stretch">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 w-full items-stretch">
           {/* Education & Experience */}
           <div className="bg-white rounded-2xl p-7 border border-gray-100 flex flex-col h-full shadow-sm hover:shadow-lg transition-shadow duration-300 min-h-[380px]">
             <h3 className="text-lg font-bold text-blue-700 mb-4 flex items-center gap-2 tracking-tight">

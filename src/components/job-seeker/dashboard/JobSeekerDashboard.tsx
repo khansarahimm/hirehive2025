@@ -131,36 +131,36 @@ export function JobSeekerDashboard() {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       {/* Personalized Greeting */}
-      <div className="px-6 pt-8 pb-2">
-        <h1 className="text-2xl font-bold text-gray-900">
+      <div className="px-4 sm:px-6 pt-6 sm:pt-8 pb-2">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
           {profile?.users?.name ? `Welcome back, ${profile.users.name}!` : 'Welcome to your dashboard!'}
         </h1>
-        <p className="text-gray-600 mt-1 text-base">Here's a snapshot of your job search journey.</p>
+        <p className="text-gray-600 mt-1 text-sm sm:text-base">Here's a snapshot of your job search journey.</p>
       </div>
-      <div className="space-y-10">
+      <div className="space-y-8 sm:space-y-10">
         {/* Welcome Section with Profile Completion */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-2 h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-xl font-bold text-gray-900 tracking-tight">Profile Completion</h2>
+          <div className="flex items-center gap-2 mb-3 sm:mb-4">
+            <div className="w-2 h-6 sm:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Profile Completion</h2>
           </div>
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-md hover:shadow-lg transition-shadow duration-300">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-md hover:shadow-lg transition-shadow duration-300">
             {/* Concise, strong profile completion */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 sm:mb-3 gap-2 sm:gap-0">
               <div className="flex items-center gap-2">
-                <FiCheckCircle className={`w-6 h-6 ${completionPercentage === 100 ? 'text-green-500' : 'text-blue-600'} flex-shrink-0`} />
-                <h3 className="text-lg font-bold text-gray-900 tracking-tight">Profile Progress</h3>
+                <FiCheckCircle className={`w-5 h-5 sm:w-6 sm:h-6 ${completionPercentage === 100 ? 'text-green-500' : 'text-blue-600'} flex-shrink-0`} />
+                <h3 className="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Profile Progress</h3>
                 {completionPercentage === 100 && (
                   <span className="ml-2 px-2 py-0.5 rounded-full bg-green-600 text-white text-xs font-bold flex items-center gap-1 animate-pulse">
                     <FiAward className="w-4 h-4" /> 100%
                   </span>
                 )}
               </div>
-              <span className={`text-base font-bold ${completionPercentage === 100 ? 'text-green-600' : 'text-blue-600'} whitespace-nowrap`}>
+              <span className={`text-sm sm:text-base font-bold ${completionPercentage === 100 ? 'text-green-600' : 'text-blue-600'} whitespace-nowrap`}>
                 {profileLoading ? '...' : `${completedFields.length}/${PROFILE_FIELDS.length} steps`}
               </span>
             </div>
-            <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden mb-2">
+            <div className="w-full h-3 sm:h-4 bg-gray-100 rounded-full overflow-hidden mb-1 sm:mb-2">
               <div
                 className="h-full bg-gradient-to-r from-blue-600 via-purple-500 to-green-400 rounded-full transition-all duration-700"
                 style={{ width: `${completionPercentage}%` }}
@@ -170,7 +170,7 @@ export function JobSeekerDashboard() {
               <div className="flex flex-wrap gap-2 mt-2">
                 {missingFields.map((field) => (
                   <span key={field.key} className="inline-flex items-center px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-medium border border-gray-200">
-                    <FiUser className="w-3.5 h-3.5 mr-1 text-gray-400" /> {field.label}
+                    <FiUser className="w-3 h-3.5 mr-1 text-gray-400" /> {field.label}
                   </span>
                 ))}
                 <Link
@@ -187,10 +187,10 @@ export function JobSeekerDashboard() {
         {/* Insights Row */}
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-2 h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-xl font-bold text-gray-900 tracking-tight">Job Market Insights</h2>
+            <div className="w-2 h-6 sm:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Job Market Insights</h2>
           </div>
-          <div className="w-full flex flex-row gap-4 overflow-x-auto py-4 px-2">
+          <div className="w-full flex flex-row gap-3 sm:gap-4 overflow-x-auto py-3 sm:py-4 px-1 sm:px-2">
             {/* Pill 1: Trending Jobs */}
             <div className="bg-blue-600 flex items-center gap-3 rounded-2xl px-6 py-4 min-w-[220px] text-white font-bold transition-transform duration-500 hover:scale-105 cursor-pointer">
               <span className="text-3xl"><FiTrendingUp /></span>
@@ -236,12 +236,12 @@ export function JobSeekerDashboard() {
 
         {/* Featured Job Opportunities List */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-2 h-7 bg-blue-600 rounded-full" />
-            <h2 className="text-xl font-bold text-gray-900 tracking-tight">Featured Opportunities</h2>
+          <div className="flex items-center gap-2 mb-3 sm:mb-4">
+            <div className="w-2 h-6 sm:h-7 bg-blue-600 rounded-full" />
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Featured Opportunities</h2>
             <Link 
               href="/jobs" 
-              className="ml-auto text-base font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
+              className="ml-auto text-xs sm:text-base font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
             >
               View all jobs
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -249,41 +249,12 @@ export function JobSeekerDashboard() {
               </svg>
             </Link>
           </div>
-          <div className="space-y-4">
-            {isLoading ? (
-              <div className="space-y-4">
-                {[...Array(6)].map((_, index) => (
-                  <div key={index} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-md animate-pulse h-24" />
-                ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6 lg:gap-8">
+            {jobs.map((job) => (
+              <div key={job.job_id} className="h-full">
+                <JobCard job={job} />
               </div>
-            ) : error ? (
-              <div className="text-center text-red-600 bg-red-50 rounded-2xl p-6 border border-red-100">
-                <p className="font-medium">{error}</p>
-                <button 
-                  onClick={() => window.location.reload()} 
-                  className="mt-4 text-sm text-red-600 hover:text-red-700 font-medium"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : (
-              jobs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12">
-                  <FiBriefcase className="w-16 h-16 text-blue-200 mb-4" />
-                  <p className="text-gray-500 text-lg font-medium mb-2">No featured jobs available right now.</p>
-                  <Link
-                    href="/jobs"
-                    className="mt-2 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 font-semibold"
-                  >
-                    Browse all jobs
-                  </Link>
-                </div>
-              ) : (
-                jobs.map((job) => (
-                  <JobCard key={job.job_id} job={job} />
-                ))
-              )
-            )}
+            ))}
           </div>
         </div>
 
