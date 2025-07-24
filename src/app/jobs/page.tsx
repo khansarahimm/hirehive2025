@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { JobCard } from "@/components/job-seeker/JobCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { FiSearch, FiFilter, FiMapPin, FiBriefcase, FiDollarSign, FiCheckCircle } from "react-icons/fi";
+import { FiSearch, FiBriefcase, FiTag, FiDollarSign, FiMapPin, FiHome } from "react-icons/fi";
 import { JobSeekerNavbar } from "@/components/common/Navbar/JobSeekerNavbar";
 import { Sidebar } from "@/components/common/DashboardLayout/Sidebar";
 import { formatDistanceToNow } from "date-fns";
@@ -30,21 +30,31 @@ interface Job {
   };
 }
 
+const PAGE_SIZE = 10;
+
+const JOB_TYPES = ["Full-time", "Part-time", "Remote", "Contract", "Internship"];
+
 export default function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  const [filters, setFilters] = useState({
-    keyword: "",
-    location: "",
-    jobType: "",
-    category: "",
-    salaryMin: "",
-    salaryMax: "",
-  });
-  const [categories, setCategories] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
+  // Advanced filter state
+  const [search, setSearch] = useState("");
+  const [jobType, setJobType] = useState("");
+  const [category, setCategory] = useState("");
+  const [salaryMin, setSalaryMin] = useState(0);
+  const [salaryMax, setSalaryMax] = useState(0);
+  const [location, setLocation] = useState("");
+  const [company, setCompany] = useState("");
+
+  // Compute salary range from jobs
+  const allSalaries = jobs.map(j => j.salary_min || 0).filter(Boolean);
+  const minSalary = allSalaries.length ? Math.min(...allSalaries) : 0;
+  const maxSalary = allSalaries.length ? Math.max(...allSalaries) : 0;
 
   useEffect(() => {
     if (!authLoading && user && user.role !== "job_seeker") {
@@ -62,13 +72,6 @@ export default function JobsPage() {
           }
           const data = await response.json();
           setJobs(data);
-          setCategories([
-            ...new Set(
-              data
-                .map((job: Job) => job.jobcategories?.name)
-                .filter((name: string | null): name is string => Boolean(name))
-            ),
-          ] as string[]);
         } catch (err) {
           setError(err instanceof Error ? err.message : "An error occurred");
         } finally {
@@ -79,52 +82,50 @@ export default function JobsPage() {
     }
   }, [authLoading, user]);
 
-  const handleFilterChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
-  };
+  useEffect(() => {
+    // Apply advanced filters
+    let result = jobs.filter((job) => {
+      // Full-text search
+      const searchText = search.toLowerCase();
+      if (searchText &&
+        !(
+          job.title.toLowerCase().includes(searchText) ||
+          job.users.vendorprofile.company_name.toLowerCase().includes(searchText) ||
+          (job.location && job.location.toLowerCase().includes(searchText))
+        )
+      ) {
+        return false;
+      }
+      // Job type
+      if (jobType && job.job_type !== jobType) return false;
+      // Category/domain
+      if (category && job.jobcategories?.name !== category) return false;
+      // Salary range
+      if (salaryMin && (job.salary_min === undefined || job.salary_min < salaryMin)) return false;
+      if (salaryMax && (job.salary_min === undefined || job.salary_min > salaryMax)) return false;
+      // Location
+      if (location && (!job.location || !job.location.toLowerCase().includes(location.toLowerCase()))) return false;
+      // Company name
+      if (company && !job.users.vendorprofile.company_name.toLowerCase().includes(company.toLowerCase())) return false;
+      return true;
+    });
+    setFilteredJobs(result);
+    setCurrentPage(1); // Reset to first page on filter change
+  }, [jobs, search, jobType, category, salaryMin, salaryMax, location, company]);
 
-  const filteredJobs = jobs.filter((job) => {
-    if (
-      filters.keyword &&
-      !(
-        job.title.toLowerCase().includes(filters.keyword.toLowerCase()) ||
-        job.users.vendorprofile.company_name
-          .toLowerCase()
-          .includes(filters.keyword.toLowerCase())
-      )
-    ) {
-      return false;
-    }
-    if (
-      filters.location &&
-      !job.location.toLowerCase().includes(filters.location.toLowerCase())
-    ) {
-      return false;
-    }
-    if (filters.jobType && job.job_type !== filters.jobType) {
-      return false;
-    }
-    if (filters.category && job.jobcategories?.name !== filters.category) {
-      return false;
-    }
-    if (
-      filters.salaryMin &&
-      (isNaN(Number(filters.salaryMin)) ||
-        job.salary_min < Number(filters.salaryMin))
-    ) {
-      return false;
-    }
-    if (
-      filters.salaryMax &&
-      (isNaN(Number(filters.salaryMax)) ||
-        job.salary_max > Number(filters.salaryMax))
-    ) {
-      return false;
-    }
-    return true;
-  });
+  // For category dropdown
+  const uniqueCategories = Array.from(new Set(jobs.map(j => j.jobcategories?.name).filter(Boolean)));
+
+  const totalJobs = filteredJobs.length;
+  const totalPages = Math.ceil(totalJobs / PAGE_SIZE) || 1;
+  const paginatedJobs = filteredJobs.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const handlePrev = () => setCurrentPage((p) => Math.max(1, p - 1));
+  const handleNext = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
+
+  // Salary slider logic
+  const handleSalaryMin = (e: React.ChangeEvent<HTMLInputElement>) => setSalaryMin(Number(e.target.value));
+  const handleSalaryMax = (e: React.ChangeEvent<HTMLInputElement>) => setSalaryMax(Number(e.target.value));
 
   // Simulate applied jobs for demo (replace with real status logic)
   const isJobApplied = (job: Job) => false; // TODO: Replace with real check
@@ -138,224 +139,143 @@ export default function JobsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
       {/* Top Navbar */}
       <JobSeekerNavbar />
       {/* Sidebar */}
       <Sidebar userRole="job_seeker" />
       <div className="pt-20 pl-0 sm:pl-64 transition-all duration-300">
-        <div className="max-w-5xl mx-auto px-2 sm:px-4 py-8">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-2 h-8 bg-blue-600 rounded-full" />
-            <h1 className="text-2xl font-bold text-gray-900">Find Jobs</h1>
-          </div>
-
-          {/* Filters Section */}
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-md mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Search */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiSearch className="text-gray-400" />
-                </div>
-                <input
-                  type="text"
-                  name="keyword"
-                  placeholder="Search jobs or companies..."
-                  className="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
-                  value={filters.keyword}
-                  onChange={handleFilterChange}
-                />
-              </div>
-
-              {/* Location */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiMapPin className="text-gray-400" />
-                </div>
-                <input
-                  type="text"
-                  name="location"
-                  placeholder="Location"
-                  className="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
-                  value={filters.location}
-                  onChange={handleFilterChange}
-                />
-              </div>
-
-              {/* Job Type */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiBriefcase className="text-gray-400" />
-                </div>
-                <select
-                  name="jobType"
-                  className="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
-                  value={filters.jobType}
-                  onChange={handleFilterChange}
-                >
-                  <option value="">All Job Types</option>
-                  <option value="Full-time">Full-time</option>
-                  <option value="Part-time">Part-time</option>
-                  <option value="Contract">Contract</option>
-                  <option value="Internship">Internship</option>
-                </select>
-              </div>
-
-              {/* Category */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiFilter className="text-gray-400" />
-                </div>
-                <select
-                  name="category"
-                  className="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
-                  value={filters.category}
-                  onChange={handleFilterChange}
-                >
-                  <option value="">All Categories</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Salary Range */}
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiDollarSign className="text-gray-400" />
-                </div>
-                <input
-                  type="number"
-                  name="salaryMin"
-                  placeholder="Min Salary"
-                  className="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
-                  value={filters.salaryMin}
-                  onChange={handleFilterChange}
-                />
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FiDollarSign className="text-gray-400" />
-                </div>
-                <input
-                  type="number"
-                  name="salaryMax"
-                  placeholder="Max Salary"
-                  className="pl-10 pr-4 py-2 w-full bg-gray-50 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
-                  value={filters.salaryMax}
-                  onChange={handleFilterChange}
-                />
-              </div>
+        <div className="max-w-7xl mx-auto py-10 px-4 flex flex-col lg:flex-row gap-8">
+          {/* Left: Job List */}
+          <div className="flex-1">
+            <h1 className="text-4xl font-extrabold mb-2 text-blue-900 tracking-tight">Job Listings</h1>
+            <p className="mb-6 text-gray-600 text-lg">Find your next opportunity from our curated list of jobs.</p>
+            <div className="mb-4 text-blue-700 font-semibold text-sm">
+              Total Jobs: {totalJobs} | Total Pages: {totalPages} | Page {currentPage} of {totalPages}
             </div>
-          </div>
-
-          {/* Jobs List (modern row view) */}
-          {isLoading ? (
-            <div className="space-y-4">
-              {[...Array(6)].map((_, index) => (
-                <div key={index} className="bg-white rounded-xl border border-gray-100 shadow-md animate-pulse h-28" />
-              ))}
+            <div className="grid gap-8">
+              {paginatedJobs.length === 0 ? (
+                <div className="text-gray-500 text-center py-8">No jobs found.</div>
+              ) : (
+                paginatedJobs.map((job, idx) => (
+                  <div
+                    key={job.job_id || idx}
+                    className="transition-transform duration-200 hover:scale-[1.01] hover:shadow-2xl bg-white/90 rounded-2xl shadow-lg border border-blue-100 p-8 group"
+                  >
+                    <JobCard job={{ ...job, description: "" }} source="vendor" />
+                  </div>
+                ))
+              )}
             </div>
-          ) : error ? (
-            <div className="text-center text-red-600 bg-red-50 rounded-2xl p-6 border border-red-100">
-              <p className="font-medium">{error}</p>
-              <button 
-                onClick={() => window.location.reload()} 
-                className="mt-4 text-sm text-red-600 hover:text-red-700 font-medium"
+            {/* Pagination Controls */}
+            <div className="flex justify-center items-center gap-4 mt-10">
+              <button
+                onClick={handlePrev}
+                disabled={currentPage === 1 || totalJobs === 0}
+                className="px-5 py-2 rounded-lg bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200 transition disabled:opacity-50"
               >
-                Try again
+                Prev
+              </button>
+              <span className="text-blue-900 font-bold">Page {currentPage} of {totalPages}</span>
+              <button
+                onClick={handleNext}
+                disabled={currentPage === totalPages || totalJobs === 0}
+                className="px-5 py-2 rounded-lg bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200 transition disabled:opacity-50"
+              >
+                Next
               </button>
             </div>
-          ) : filteredJobs.length === 0 ? (
-            <div className="text-center bg-white rounded-2xl p-6 border border-gray-100 shadow-md">
-              <p className="text-gray-500">No jobs found matching your criteria.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredJobs.map((job) => (
-                <div
-                  key={job.job_id}
-                  className="flex flex-col md:flex-row md:items-center justify-between bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-200 px-6 py-5 gap-4 group"
-                >
-                  {/* Left: Logo and Info */}
-                  <div className="flex items-center gap-5 min-w-0 flex-1">
-                    {/* Logo */}
-                    <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100 shadow text-blue-700 text-2xl font-bold flex-shrink-0">
-                      {job.users?.vendorprofile?.logo ? (
-                        <img
-                          src={job.users.vendorprofile.logo}
-                          alt={job.users.vendorprofile.company_name || 'Company'}
-                          className="w-10 h-10 object-contain rounded-full"
-                        />
-                      ) : (
-                        job.users?.vendorprofile?.company_name?.[0] || 'C'
-                      )}
-                    </div>
-                    {/* Main Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                        <h3 className="text-xl font-bold text-gray-900 break-words whitespace-normal leading-tight">
-                          {job.title}
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                            {job.job_type}
-                          </span>
-                          {job.jobcategories && (
-                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-700 border border-gray-100">
-                              {job.jobcategories.name}
-                            </span>
-                          )}
-                        </div>
-                        {isJobApplied(job) && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200 ml-2">
-                            <FiCheckCircle className="w-4 h-4 mr-1" /> Applied
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-6 mt-2 text-sm text-gray-600">
-                        <span className="flex items-center gap-1">
-                          <FiMapPin className="w-4 h-4 text-gray-400" />
-                          {job.location}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <FiDollarSign className="w-4 h-4 text-gray-400" />
-                          ${job.salary_min?.toLocaleString()} - ${job.salary_max?.toLocaleString()}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
-                          Posted {formatDistanceToNow(new Date(job.posted_date))} ago
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <span className="text-gray-400">at</span>
-                          <span className="font-medium text-gray-700">{job.users?.vendorprofile?.company_name || 'Company'}</span>
-                        </span>
-                      </div>
-                    </div>
+          </div>
+          {/* Right: Filters */}
+          <aside className="w-full lg:w-80 flex-shrink-0">
+            <div className="sticky top-24">
+              <div className="bg-white rounded-2xl shadow border border-gray-200 p-6 mb-6 max-h-screen overflow-y-auto">
+                <h2 className="text-xl font-bold text-gray-800 mb-4">Filter Jobs</h2>
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Keyword</label>
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                      placeholder="Title, company, location..."
+                      className="border border-gray-200 rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition text-base bg-white"
+                    />
                   </div>
-                  {/* Right: Actions */}
-                  <div className="flex flex-row md:flex-col items-center gap-2 md:gap-3 mt-2 md:mt-0">
-                    {/* Bookmark button (placeholder) */}
-                    <button className="p-2 rounded-lg border border-gray-200 hover:bg-blue-50 text-blue-600 transition" aria-label="Bookmark">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5v14l7-5 7 5V5a2 2 0 00-2-2H7a2 2 0 00-2 2z" />
-                      </svg>
-                    </button>
-                    {/* Apply button (placeholder) */}
-                    <button className="px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-sm shadow-sm">
-                      Apply Now
-                    </button>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Job Type</label>
+                    <select
+                      value={jobType}
+                      onChange={e => setJobType(e.target.value)}
+                      className="border border-gray-200 rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition text-base bg-white"
+                    >
+                      <option value="">All</option>
+                      {JOB_TYPES.map(type => (
+                        <option key={type} value={type}>{type}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Category</label>
+                    <select
+                      value={category}
+                      onChange={e => setCategory(e.target.value)}
+                      className="border border-gray-200 rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition text-base bg-white"
+                    >
+                      <option value="">All</option>
+                      {uniqueCategories.map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Salary Min</label>
+                    <input
+                      type="range"
+                      min={minSalary}
+                      max={maxSalary}
+                      value={salaryMin}
+                      onChange={handleSalaryMin}
+                      className="w-full accent-blue-500"
+                    />
+                    <span className="text-xs text-gray-600">{salaryMin}</span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Salary Max</label>
+                    <input
+                      type="range"
+                      min={minSalary}
+                      max={maxSalary}
+                      value={salaryMax || maxSalary}
+                      onChange={handleSalaryMax}
+                      className="w-full accent-blue-500"
+                    />
+                    <span className="text-xs text-gray-600">{salaryMax || maxSalary}</span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Location</label>
+                    <input
+                      type="text"
+                      value={location}
+                      onChange={e => setLocation(e.target.value)}
+                      placeholder="City, state, country"
+                      className="border border-gray-200 rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition text-base bg-white"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Company</label>
+                    <input
+                      type="text"
+                      value={company}
+                      onChange={e => setCompany(e.target.value)}
+                      placeholder="Company name"
+                      className="border border-gray-200 rounded px-3 py-2 w-full focus:ring-2 focus:ring-blue-200 focus:border-blue-400 transition text-base bg-white"
+                    />
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
-          )}
+          </aside>
         </div>
       </div>
     </div>

@@ -98,14 +98,14 @@ function ApplicationContent({ id }: { id: string }) {
             <div className="h-4 bg-gray-100 rounded w-3/4"></div>
             <div className="h-4 bg-gray-100 rounded w-1/2"></div>
           </div>
-        </div>
+      </div>
       </DashboardLayout>
     );
   }
 
   if (!application) return null;
 
-  return (
+    return (
     <DashboardLayout>
       <div className="w-full px-4 sm:px-8 py-8">
         <div className="mb-8">
@@ -140,11 +140,11 @@ function ApplicationContent({ id }: { id: string }) {
                 <div className="flex items-center">
                   <FiBriefcase className="w-4 h-4 mr-1.5" />
                   <span>{application.jobpostings.job_type}</span>
-                </div>
+              </div>
                 <div className="flex items-center">
                   <FiCalendar className="w-4 h-4 mr-1.5" />
                   <span>Applied {formatDistanceToNow(new Date(application.application_date))} ago</span>
-                </div>
+            </div>
               </div>
               <div className="mt-6">
                 <h4 className="text-sm font-semibold text-gray-900 mb-2">Job Description</h4>
@@ -154,7 +154,7 @@ function ApplicationContent({ id }: { id: string }) {
                 <div className="mt-4">
                   <h4 className="text-sm font-semibold text-gray-900 mb-2">Requirements</h4>
                   <p className="text-gray-700 whitespace-pre-wrap">{application.jobpostings.requirements}</p>
-                </div>
+            </div>
               )}
             </div>
           </div>
@@ -168,31 +168,31 @@ function ApplicationContent({ id }: { id: string }) {
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900 mb-1">Application Status</h3>
                   <span className={`inline-flex px-3 py-1 text-sm rounded-full font-semibold shadow-sm ${
-                    application.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                    application.status === 'accepted' ? 'bg-green-100 text-green-800' :
-                    application.status === 'rejected' ? 'bg-red-100 text-red-800' :
-                    'bg-gray-100 text-gray-800'
-                  }`}>
-                    {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
-                  </span>
+                application.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                application.status === 'accepted' ? 'bg-green-100 text-green-800' :
+                application.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                'bg-gray-100 text-gray-800'
+              }`}>
+                {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
+              </span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  {application.viewed_by_recruiter ? (
-                    <>
-                      <FiEye className="w-5 h-5 text-green-500" />
-                      <span className="text-green-700 font-medium">Viewed</span>
-                      <span className="text-gray-500">
-                        {application.viewed_at ? formatDistanceToNow(new Date(application.viewed_at)) : ''} ago
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <FiEyeOff className="w-5 h-5 text-gray-400" />
-                      <span className="text-gray-500">Not viewed yet</span>
-                    </>
-                  )}
-                </div>
+              <div className="flex items-center gap-2 text-sm">
+                {application.viewed_by_recruiter ? (
+                  <>
+                    <FiEye className="w-5 h-5 text-green-500" />
+                    <span className="text-green-700 font-medium">Viewed</span>
+                    <span className="text-gray-500">
+                      {application.viewed_at ? formatDistanceToNow(new Date(application.viewed_at)) : ''} ago
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <FiEyeOff className="w-5 h-5 text-gray-400" />
+                    <span className="text-gray-500">Not viewed yet</span>
+                  </>
+                )}
               </div>
+            </div>
 
               {/* Personal Info */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -213,17 +213,17 @@ function ApplicationContent({ id }: { id: string }) {
                 {application.linkedin_url && (
                   <div className="flex items-center">
                     <FiLinkedin className="w-4 h-4 mr-2 text-gray-400" />
-                    <div>
+              <div>
                       <dt className="text-xs text-gray-500">LinkedIn</dt>
                       <dd className="text-sm">
-                        <a 
+                <a
                           href={application.linkedin_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                  target="_blank"
+                  rel="noopener noreferrer"
                           className="text-blue-600 hover:text-blue-800"
-                        >
+                >
                           {application.linkedin_url}
-                        </a>
+                </a>
                       </dd>
                     </div>
                   </div>
@@ -265,9 +265,9 @@ function ApplicationContent({ id }: { id: string }) {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
+                      </div>
+                    </div>
+                  </div>
 
         {/* Resume Preview Modal */}
         {isResumePreviewOpen && application.resume_path && (

@@ -3,7 +3,7 @@ import { isJobClosed } from "../../utils/jobUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { FiBookmark, FiMapPin, FiDollarSign, FiClock, FiCheckCircle, FiTrash2, FiInfo } from "react-icons/fi";
+import { FiBookmark, FiMapPin, FiDollarSign, FiClock, FiCheckCircle, FiTrash2, FiInfo, FiBriefcase, FiGlobe } from "react-icons/fi";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
@@ -13,6 +13,7 @@ import clsx from 'clsx';
 interface Job {
   job_id: number;
   title: string;
+  description: string;
   location: string;
   job_type: string;
   salary_min: number;
@@ -29,14 +30,17 @@ interface Job {
       logo: string | null;
     };
   };
+  job_url?: string;
+  domain?: string;
 }
 
 interface JobCardProps {
   job: Job;
   className?: string;
+  source?: "vendor" | "external";
 }
 
-export function JobCard({ job, className }: JobCardProps) {
+export function JobCard({ job, className, source = "vendor" }: JobCardProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
@@ -77,6 +81,7 @@ export function JobCard({ job, className }: JobCardProps) {
   }, [job.job_id]);
 
   useEffect(() => {
+    if (typeof job.job_id !== "number") return; // Only check for vendor jobs
     const checkApplicationStatus = async () => {
       if (!user) return;
       try {
@@ -137,6 +142,11 @@ export function JobCard({ job, className }: JobCardProps) {
 
   return (
     <div className="relative flex flex-col md:flex-row items-center bg-white/70 backdrop-blur-lg rounded-2xl shadow-xl border border-gray-100 p-4 md:p-6 pl-6 md:pl-8 overflow-hidden hover:scale-[1.02] hover:shadow-2xl transition group">
+      {/* Icon for job source */}
+      <div className="absolute top-3 right-3">
+        {source === "vendor" && <FiBriefcase className="w-4 h-4 text-blue-500" title="Vendor Job" />}
+        {source === "external" && <FiGlobe className="w-4 h-4 text-green-500" title="External Job" />}
+      </div>
       {/* Gradient Bar */}
       <div className="absolute left-0 top-4 bottom-4 w-2 rounded-full bg-gradient-to-b from-blue-500 to-purple-500" />
       {/* Logo */}
@@ -154,8 +164,10 @@ export function JobCard({ job, className }: JobCardProps) {
       {/* Info */}
       <div className="flex-1 min-w-0">
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-          <h3 className="text-lg md:text-xl font-extrabold text-gray-900 break-words whitespace-normal leading-tight">
+          <h3 className="text-lg md:text-xl font-extrabold text-gray-900 break-words whitespace-normal leading-tight flex items-center gap-2">
             <Link href={`/jobs/${job.job_id}`}>{job.title}</Link>
+            {source === "vendor" && <FiBriefcase className="w-4 h-4 text-blue-500" title="Vendor Job" />}
+            {source === "external" && <FiGlobe className="w-4 h-4 text-green-500" title="External Job" />}
           </h3>
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex items-center px-2 md:px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">

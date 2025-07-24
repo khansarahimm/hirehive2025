@@ -1,143 +1,63 @@
-import { NextResponse } from 'next/server';
-import { AuthService } from '@/lib/services/auth.service';
-import { prisma } from '@/lib/prisma';
+import { NextResponse } from "next/server";
+import { PrismaClient } from "@prisma/client";
+import fs from "fs";
+import path from "path";
 
-export async function POST(request: Request) {
+const prisma = new PrismaClient();
+
+export async function GET() {
   try {
-    // Parse cookies from the request
-    const cookieHeader = request.headers.get("cookie");
-    const cookiePairs = cookieHeader?.split(";") || [];
-    let sessionToken = null;
-    for (const pair of cookiePairs) {
-      const [name, value] = pair.trim().split("=");
-      if (name === "session") {
-        sessionToken = decodeURIComponent(value);
-        break;
-      }
-    }
-
-    if (!sessionToken) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const userData = await AuthService.verifyToken(sessionToken);
-    if (!userData) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
-
-    // Use formData, not json
-    const formData = await request.formData();
-    const jobIdRaw = formData.get('jobId');
-    const jobId = typeof jobIdRaw === 'string' ? parseInt(jobIdRaw, 10) : undefined;
-    if (!jobId || isNaN(jobId)) {
-      return NextResponse.json({ error: 'Job ID is required' }, { status: 400 });
-    }
-    // You can also get: fullName, email, coverLetter, resume (as File)
-    // const fullName = formData.get('fullName');
-    // const email = formData.get('email');
-    // const coverLetter = formData.get('coverLetter');
-    // const resume = formData.get('resume'); // File
-
-    // Check if user has already applied
-    const existingApplication = await prisma.jobapplications.findFirst({
+    // 1. Fetch jobs from the database
+    const dbJobs = await prisma.jobpostings.findMany({
       where: {
-        job_id: jobId,
-        job_seeker_id: userData.userId,
-      },
-    });
-
-    if (existingApplication) {
-      return NextResponse.json(
-        { error: 'You have already applied for this job' },
-        { status: 400 }
-      );
-    }
-
-    // Create new application
-    const application = await prisma.jobapplications.create({
-      data: {
-        job_id: jobId,
-        job_seeker_id: userData.userId,
-        status: 'pending',
-        application_date: new Date(),
-      },
-    });
-
-    return NextResponse.json(application);
-  } catch (error) {
-    console.error('Error creating application:', error);
-    return NextResponse.json(
-      { error: 'Failed to create application' },
-      { status: 500 }
-    );
-  }
-}
-
-export async function GET(request: Request) {
-  try {
-    // Parse cookies from the request
-    const cookieHeader = request.headers.get("cookie");
-    const cookiePairs = cookieHeader?.split(";") || [];
-    let sessionToken = null;
-    for (const pair of cookiePairs) {
-      const [name, value] = pair.trim().split("=");
-      if (name === "session") {
-        sessionToken = decodeURIComponent(value);
-        break;
-      }
-    }
-
-    if (!sessionToken) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const userData = await AuthService.verifyToken(sessionToken);
-    if (!userData) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const jobId = searchParams.get('jobId');
-
-    if (jobId) {
-      // Get application status for specific job
-      const application = await prisma.jobapplications.findFirst({
-        where: {
-          job_id: parseInt(jobId),
-          job_seeker_id: userData.userId,
+        status: "active",
+        expiry_date: {
+          gt: new Date(),
         },
-      });
-
-      return NextResponse.json({ status: application?.status || null });
-    }
-
-    // Get all applications for user
-    const applications = await prisma.jobapplications.findMany({
-      where: {
-        job_seeker_id: userData.userId,
       },
       include: {
-        jobpostings: {
-          include: {
-            users: {
-              include: {
-                vendorprofile: true,
-              },
-            },
-          },
-        },
+        jobcategories: { select: { name: true } },
+        users: { select: { vendorprofile: { select: { company_name: true, logo: true } } } },
       },
-      orderBy: {
-        application_date: 'desc',
-      },
+      orderBy: { posted_date: "desc" },
     });
 
-    return NextResponse.json(applications);
+    // 2. Read jobs from jobs.json
+    const jobsJsonPath = path.join(process.cwd(), "jobs.json");
+    let jsonJobs = [];
+    if (fs.existsSync(jobsJsonPath)) {
+      const fileContent = fs.readFileSync(jobsJsonPath, "utf-8");
+      const jobs = JSON.parse(fileContent);
+
+      // 3. Map JSON jobs to match DB structure
+      jsonJobs = jobs.map((job, idx) => ({
+        job_id: `json-${idx}`,
+        title: job.Title,
+        description: job.Description,
+        location: job.Location,
+        job_type: job.Type,
+        posted_date: parsePostedDate(job["Posted On"]),
+        expiry_date: job["Expiry Date"] && !isNaN(Date.parse(job["Expiry Date"])) ? job["Expiry Date"] : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        salary_min: job.Salary,
+        jobcategories: { name: job.Catagory },
+        users: { vendorprofile: { company_name: job["Company Name"], logo: null } },
+        job_url: job["Job URL"],
+        domain: job.Domain,
+        // add more fields as needed
+      }));
+    }
+
+    // 4. Combine both lists
+    const allJobs = [...dbJobs, ...jsonJobs];
+
+    return NextResponse.json(allJobs);
   } catch (error) {
-    console.error('Error fetching applications:', error);
+    console.error("Error fetching jobs:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch applications' },
+      { success: false, message: "Internal server error" },
       { status: 500 }
     );
+  } finally {
+    await prisma.$disconnect();
   }
-} 
+}
